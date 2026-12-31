@@ -715,7 +715,7 @@ body{background:radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '13';
+  const APP_VER = '14';
   const W = 1600, DH = 1000, MAXP = 80;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -2727,29 +2727,51 @@ body{background:radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(
 
   /* ---------- lesson recording (board canvas + mic, works on tablets) ---------- */
   WDEF.boardrec = {title:'تسجيل الدرس', build:function(body){
-    const st = h('div', {class:'wsm'}, 'يسجّل فيديو للسبورة بصوتك وبكل ما عليها');
+    const st = h('div', {class:'wsm'}, 'يسجّل شاشة السبورة كاملة بصوتك');
     const rb = h('button', {class:'btn', type:'button'}, 'ابدأ التسجيل');
     const sv = h('button', {class:'btn sm', type:'button', hidden:true}, 'حفظ الفيديو');
     const mic = h('input', {type:'checkbox', id:'brmic' + uid(), checked:true});
     let rec = null, tm = 0, ft = 0, t0 = 0, mstream = null, chunks = [], blob = null, sceneImg = null, sceneId = null;
-    const RW = 1280, RH = 720, cvr = document.createElement('canvas'); cvr.width = RW; cvr.height = RH;
+    const RW = 1280; let RH = 720; const cvr = document.createElement('canvas'); cvr.width = RW; cvr.height = RH;
     const g = cvr.getContext('2d');
+    const ui = document.createElement('canvas');
+    let uiAt = 0;
+    const appEl = $('#app');
+    const size = function(){
+      const A = appEl.getBoundingClientRect();
+      RH = Math.min(1600, Math.max(400, Math.round(RW * A.height / Math.max(1, A.width) / 2) * 2));
+      cvr.height = RH; ui.width = RW; ui.height = RH; uiAt = 0;
+    };
     const frame = function(){
       const pg = page(), b = eff();
       const hh = pg.bg ? pg.h : Math.max(500, Math.round(W * board.clientHeight / Math.max(1, board.clientWidth)));
-      const sc = Math.min(RW / W, RH / hh), dw = W * sc, dh = hh * sc, ox = (RW - dw) / 2, oy = (RH - dh) / 2;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0b1b20'; g.fillRect(0, 0, RW, RH);
-      g.save(); g.translate(ox, oy); g.beginPath(); g.rect(0, 0, dw, dh); g.clip();
-      g.fillStyle = b.bg; g.fillRect(0, 0, dw, dh);
-      if(pg.bg){ const im = $('#bgimg'); if(im && !im.hidden && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, dw, dh); }
+      const A = appEl.getBoundingClientRect(), br = board.getBoundingClientRect(), sr = $('#stage').getBoundingClientRect();
+      if(!A.width || !br.width) return;
+      const k = Math.min(RW / A.width, RH / A.height), sc = br.width / W;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#E9F1F1'; g.fillRect(0, 0, RW, RH);
+      g.save(); g.scale(k, k);
+      g.save(); g.beginPath(); g.rect(sr.left - A.left, sr.top - A.top, sr.width, sr.height); g.clip();
+      g.translate(br.left - A.left, br.top - A.top);
+      g.beginPath(); g.rect(0, 0, br.width, br.height); g.clip();
+      g.fillStyle = b.bg; g.fillRect(0, 0, br.width, br.height);
+      if(pg.bg){ const im = $('#bgimg'); if(im && !im.hidden && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, br.width, br.height); }
       else if(pg.scene){
         if(sceneId !== pg.scene){ sceneId = pg.scene; sceneImg = new Image(); sceneImg.src = sceneUrl(pg.scene); }
-        if(sceneImg && sceneImg.complete && sceneImg.naturalWidth) g.drawImage(sceneImg, 0, 0, dw, dh);
+        if(sceneImg && sceneImg.complete && sceneImg.naturalWidth) g.drawImage(sceneImg, 0, 0, br.width, br.height);
       }else{ g.save(); g.scale(sc, sc); drawPattern(g, pg.pat, b.pl, hh); g.restore(); }
       g.save(); g.scale(sc, sc); pg.texts.forEach(function(t){ drawText(g, t, b.ink, hh); }); g.restore();
-      g.drawImage(cv, 0, 0, dw, dh);
+      g.drawImage(cv, 0, 0, br.width, br.height);
       g.save(); g.scale(sc, sc); drawWidgets(g, hh); g.restore();
       g.restore();
+      g.restore();
+      // the bars are redrawn twice a second so recording stays light
+      if(Date.now() - uiAt > 500){
+        uiAt = Date.now();
+        const u = ui.getContext('2d');
+        u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, RW, RH); u.scale(k, k);
+        ['.brandbar', '#docs', '#dockwrap'].forEach(function(q){ const el = document.querySelector(q); if(el) drawNode(u, el, A, 1); });
+      }
+      g.drawImage(ui, 0, 0);
     };
     const cam = h('input', {type:'checkbox', id:'brcam' + uid(), checked:CAMERA});
     const cleanup = function(){ clearInterval(tm); clearInterval(ft); if(mstream) mstream.getTracks().forEach(function(t){ t.stop(); }); mstream = null; };
@@ -2763,6 +2785,7 @@ body{background:radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(
         try{ mstream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); mstream.getAudioTracks().forEach(function(t){ tracks.push(t); }); }
         catch(e){ note = ' (بدون صوت: لم يتم السماح بالميكروفون)'; }
       }
+      size();
       frame(); ft = setInterval(frame, 1000 / 24);
       cvr.captureStream(24).getVideoTracks().forEach(function(t){ tracks.unshift(t); });
       chunks = [];
@@ -3053,6 +3076,8 @@ body{background:radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(
   function svgImage(node, color){
     const c = node.cloneNode(true);
     c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', '96'); c.setAttribute('height', '96');
+    const st = getComputedStyle(node);
+    c.style.fill = st.fill; c.style.stroke = st.stroke; c.style.strokeWidth = st.strokeWidth; c.style.strokeLinecap = st.strokeLinecap; c.style.strokeLinejoin = st.strokeLinejoin;
     const src = c.outerHTML.replace(/currentColor/g, color);
     const key = src;
     if(!svgImgs[key]){ const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); svgImgs[key] = im; }
@@ -3117,7 +3142,18 @@ body{background:radial-gradient(1100px 560px at 88% -8%, color-mix(in srgb, var(
     g.scale(W / br.width, hh / br.height);
     state.widgets.forEach(function(wd){
       const o = wdom[wd.id];
-      if(o && wd.type !== 'boardrec') drawNode(g, o.el, br, wd.s || 1);
+      if(!o || wd.type === 'boardrec') return;
+      if(wd.type === 'camera'){
+        const v = o.el.querySelector('video');
+        if(!v || !v.videoWidth || v.readyState < 2) return;
+        const r = v.getBoundingClientRect(), x = r.left - br.left, y = r.top - br.top;
+        g.save(); rrect(g, x, y, r.width, r.height, 14); g.clip();
+        drawNode(g, v, br, 1);
+        g.restore();
+        g.save(); g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x, y, r.width, r.height, 14); g.stroke(); g.restore();
+        return;
+      }
+      drawNode(g, o.el, br, wd.s || 1);
     });
     g.restore();
   }
