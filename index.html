@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سبورة يحيى التعليمية</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@400;500;600&family=Reem+Kufi:wght@500;700&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap">
 <style>
 /* Identity: petrol-teal with an amber light, rub el-hizb geometry, Kufi wordmark.
    Layout: slim brand bar (pages, zoom) / full board stage with optional page index / two-mode bottom dock (draw | tools). */
@@ -752,6 +752,27 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 .railfab.l{left:0; border-radius:0 12px 12px 0}
 .app.rails.noR #railR, .app.rails.noL #railL{display:none !important}
 .stk.badge{min-height:40px}
+
+/* ===== v21: certificate ===== */
+.certov{position:fixed; inset:0; z-index:200; background:var(--panel); color:var(--fg); display:flex; flex-direction:column; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.certbar{display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:6px 10px; border-bottom:1px solid var(--line)}
+.certbar b{margin-inline-end:auto; font-size:14px}
+.certov .btn{min-height:32px; padding:0 10px; font-size:12.5px}
+.certov .btn.go{background:#2F9E44; color:#fff; border-color:transparent}
+.certov .btn[aria-pressed="true"]{outline:3px solid #0E6B73}
+.certbody{flex:1; min-height:0; display:flex; flex-direction:column}
+.certprev{flex:0 0 min(38vh, 74vw); position:relative; min-height:0; overflow:hidden; background:#495057}
+.certprev canvas{position:absolute; top:8px; left:8px; width:calc(100% - 16px); height:calc(100% - 16px); object-fit:contain}
+.certform{flex:1; min-height:0; overflow-y:auto; padding:10px; display:grid; gap:8px; align-content:start}
+.certform label{display:grid; gap:3px; font-size:12px; color:var(--muted)}
+.certform input[type="text"], .certform textarea{font:inherit; font-size:15px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:100%; box-sizing:border-box; resize:vertical}
+.certrow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.certsw{width:32px; height:32px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px var(--line); cursor:pointer}
+.certsw[aria-pressed="true"]{box-shadow:0 0 0 3px #212529}
+@media (min-width:700px){ .certbody{flex-direction:row} .certprev{flex:1 1 auto; min-width:0} .certform{flex:0 0 300px} }
+.app.rails .rail #certbtn:not([aria-pressed="true"]){background:#FFF3BF !important; color:#7A5200 !important}
+.app.rails .rail #certbtn svg{color:#7A5200 !important}
+.app.rails .rail .tbtn{height:40px !important; min-height:0 !important; flex-basis:40px}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -881,6 +902,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
           <button class="tbtn wbtn apponly" type="button" data-w="sound" aria-pressed="false" hidden><i data-ic="volume"></i><span>مستوى الصوت</span></button>
           <div class="sep"></div>
           <button class="tbtn" type="button" id="gbtn"><i data-ic="trophy"></i><span>ألعاب</span></button>
+          <button class="tbtn" type="button" id="certbtn"><i data-ic="award"></i><span>شهادة</span></button>
         </div>
       </div>
     </div>
@@ -916,7 +938,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '20';
+  const APP_VER = '21';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -1124,6 +1146,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
     trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
     list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     expand:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
@@ -1887,10 +1910,29 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     bctx.setTransform(k,0,0,k,0,0);
     paint(bctx, s);
     present(); buttons(); save();
-    if(s.t === 'st') stShow(s);
+    if(s.t === 'st'){ stShow(s); if(s.b) sayText(s.x); }
   }
   cv.addEventListener('pointerup', endStroke);
   cv.addEventListener('pointercancel', endStroke);
+
+  /* ---------- صوت الملصقات ---------- */
+  let sayOn = true, sayWarned = false;
+  try{ sayOn = localStorage.getItem('yahya-say') !== '0'; }catch(_){}
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+  function sayText(text){
+    const t = String(text).replace(/[^\u0621-\u065F\u0670\u0671\s،؟!]/g, '').replace(/\s+/g, ' ').trim();
+    if(!sayOn || !t) return;
+    if(!window.speechSynthesis){ status('المتصفح ده مبيدعمش نطق الصوت'); return; }
+    try{
+      const u = new SpeechSynthesisUtterance(t), all = speechSynthesis.getVoices();
+      const ar = all.filter(function(v){ return /^ar/i.test(v.lang); });
+      const v = ar.filter(function(v){ return /EG/i.test(v.lang); })[0] || ar[0];
+      if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'ar-SA';
+      if(all.length && !ar.length && !sayWarned){ sayWarned = true; status('مفيش صوت عربي على الجهاز: نزّله من إعدادات «تحويل النص إلى كلام»'); }
+      u.rate = .9; u.pitch = 1.1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(_){}
+  }
 
   /* ---------- select a placed sticker: move, resize, delete ---------- */
   let stSelObj = null;
@@ -1939,10 +1981,12 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   }, true);
   board.addEventListener('pointermove', function(e){
     if(!stDrag || e.pointerId !== stDrag.id) return;
-    const a = pt(e); stDrag.s.p = [[a[0] + stDrag.dx, a[1] + stDrag.dy]];
+    const a = pt(e), np = [a[0] + stDrag.dx, a[1] + stDrag.dy];
+    if(!stDrag.moved && Math.hypot(np[0] - stDrag.s.p[0][0], np[1] - stDrag.s.p[0][1]) < 8) return;
+    stDrag.moved = true; stDrag.s.p = [np];
     rebuild(); stShow(stDrag.s);
   });
-  const stEnd = function(e){ if(stDrag && e.pointerId === stDrag.id){ stDrag = null; save(); } };
+  const stEnd = function(e){ if(stDrag && e.pointerId === stDrag.id){ if(!stDrag.moved && e.type === 'pointerup' && stDrag.s.b) sayText(stDrag.s.x); stDrag = null; save(); } };
   board.addEventListener('pointerup', stEnd);
   board.addEventListener('pointercancel', stEnd);
 
@@ -2071,6 +2115,11 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       });
     }else if(kind === 'stickers'){
       let lastG = -1;
+      pop.append(h('button', {type:'button', class:'btn', style:'width:100%', 'aria-pressed':String(sayOn), onclick:function(e){
+        sayOn = !sayOn; try{ localStorage.setItem('yahya-say', sayOn ? '1' : '0'); }catch(_){}
+        e.currentTarget.setAttribute('aria-pressed', String(sayOn)); e.currentTarget.textContent = sayOn ? '🔊 صوت الملصقات: شغال' : '🔇 صوت الملصقات: مقفول';
+        if(sayOn) sayText('الصوت شغال'); else if(window.speechSynthesis) speechSynthesis.cancel();
+      }}, sayOn ? '🔊 صوت الملصقات: شغال' : '🔇 صوت الملصقات: مقفول'));
       STICKERS.forEach(function(s, i){
         if(s.g !== lastG){ lastG = s.g; pop.append(h('h3', null, STICKER_GROUPS[s.g] + (s.g === 0 ? ' — اختر ملصقًا ثم المس السبورة' : ''))); }
         pop.append(h('button', {type:'button', class:'stk' + (s.b ? ' badge' : ''), 'aria-pressed':String(tool === 'sticker' && i === stSel),
@@ -3056,10 +3105,21 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   if(!document.fullscreenEnabled) fb.hidden = true;
   fb.onclick = function(){
     try{
-      if(document.fullscreenElement) document.exitFullscreen();
+      const out = !!document.fullscreenElement;
+      try{ localStorage.setItem('yahya-nofs', out ? '1' : '0'); }catch(_){}
+      if(out) document.exitFullscreen();
       else { const r = app.requestFullscreen(); if(r && r.catch) r.catch(function(){}); }
     }catch(e){}
   };
+  /* على التابلت والموبايل: أول لمسة على السبورة تفتحها بملء الشاشة فيختفي الشريط اللي فوق */
+  let fsTried = false;
+  board.addEventListener('pointerup', function(e){
+    if(fsTried || e.pointerType === 'mouse' || !document.fullscreenEnabled || document.fullscreenElement) return;
+    if(!window.matchMedia('(pointer:coarse)').matches) return;
+    try{ if(localStorage.getItem('yahya-nofs') === '1') return; }catch(_){}
+    fsTried = true;
+    try{ const r = app.requestFullscreen(); if(r && r.catch) r.catch(function(){}); }catch(_){}
+  });
 
 
 
@@ -3089,9 +3149,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     const toolsBtn = h('button', {class:'tbtn accent', id:'toolsbtn', type:'button', 'aria-pressed':'false', 'aria-controls':'toolpanel'}, svg('layout'), h('span', null, 'الأدوات'));
     filesBtn.onclick = function(){ panel.hidden = true; openPop('files', filesBtn); };
     toolsBtn.onclick = function(){ closePop(); panel.hidden = !panel.hidden; toolsBtn.setAttribute('aria-pressed', String(!panel.hidden)); };
-    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn'].indexOf(b.id) < 0; });
+    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn', 'certbtn'].indexOf(b.id) < 0; });
     rest.forEach(function(b){ b.remove(); });
-    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), toolsBtn));
+    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), $('#certbtn'), toolsBtn));
     document.addEventListener('pointerdown', function(e){
       if(panel.hidden) return;
       if(panel.contains(e.target) || e.target.closest('#toolsbtn')) return;
@@ -3181,6 +3241,185 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   try{ if(localStorage.getItem('yahya-nodock') === '1') setDock(true); }catch(e){}
 
 
+  /* ---------- شهادة التقدير ---------- */
+  (function(){
+    const KEY_C = 'yahya-cert-v1', CW = 2000, CH = 1414;
+    const THEMES = {
+      'بنفسجي':['#8A1266','#C4188F','#1A0414'], 'وردي':['#C2255C','#E64980','#4A0A22'],
+      'أخضر':['#0B6B4F','#14A072','#042018'], 'كحلي':['#1C3D7A','#2F6FD0','#070F24'], 'عنابي':['#7A1F2B','#B4323F','#22060A']
+    };
+    const G = {
+      m:{give:'تُمنح بكل فخر إلى', reason:'تقديرًا وتكريمًا لتفوقه وحفظه جزء عمَّ', wish:'راجين الله عز وجل أن يجعله من أهل القرآن العاملين به\nونوصيه بدوام المراجعة والتخلق بأخلاق القرآن'},
+      f:{give:'تُمنح بكل فخر إلى', reason:'تقديرًا وتكريمًا لتفوقها وحفظها جزء عمَّ', wish:'راجين الله عز وجل أن يجعلها من أهل القرآن العاملين به\nونوصيها بدوام المراجعة والتخلق بأخلاق القرآن'}
+    };
+    const hijri = function(){ try{ return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {day:'numeric', month:'long', year:'numeric'}).format(new Date()); }catch(e){ return new Date().toLocaleDateString('ar-EG'); } };
+    const DEF = function(){ return {theme:'بنفسجي', g:'m', title:'شهادة تفوق', top:'بنورِ القرآنِ تسمو القلوبُ وتزدانُ\nوبالمثابرةِ يكتملُ الحفظُ والإتقانُ', give:G.m.give, name:'', reason:G.m.reason, wish:G.m.wish, role:'معلم الحلقة', teacher:'الشيخ / ', logoText:'', logo:'', date:''}; };
+    let d = DEF(), logoImg = null, ov = null, cvs = null, timer = 0;
+    try{ const s = JSON.parse(localStorage.getItem(KEY_C) || 'null'); if(s) d = Object.assign(d, s); }catch(e){}
+    const keep = function(){
+      try{ localStorage.setItem(KEY_C, JSON.stringify(Object.assign({}, d, {name:'', date:''}))); }
+      catch(e){ status('مساحة التخزين ممتلئة: لم يُحفظ اللوجو'); }
+    };
+    function loadLogo(){
+      logoImg = null;
+      if(!d.logo){ draw(); return; }
+      const im = new Image();
+      im.onload = function(){ logoImg = im; draw(); };
+      im.src = d.logo;
+    }
+    const FT = '"Aref Ruqaa","Amiri",serif', FB = '"Amiri","Times New Roman",serif', FS = '"Reem Kufi","Readex Pro",sans-serif';
+    function line(c, text, x, y, size, maxw, font, weight, color){
+      c.font = weight + ' ' + size + 'px ' + font;
+      const w = c.measureText(text).width;
+      if(w > maxw) c.font = weight + ' ' + Math.floor(size * maxw / w) + 'px ' + font;
+      c.fillStyle = color; c.fillText(text, x, y);
+    }
+    function lines(c, text, x, y, size, gap, maxw, font, weight, color, max){
+      const l = String(text).split('\n').filter(function(t){ return t.trim(); }).slice(0, max);
+      l.forEach(function(t, i){ line(c, t, x, y + i * gap, size, maxw, font, weight, color); });
+    }
+    function poly(c, pts, fill){ c.beginPath(); pts.forEach(function(p, i){ if(i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); c.fillStyle = fill; c.fill(); }
+    function draw(){
+      if(!cvs) return;
+      const c = cvs.getContext('2d'), t = THEMES[d.theme] || THEMES['بنفسجي'];
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = '#fff'; c.fillRect(0, 0, CW, CH);
+      const gold = c.createLinearGradient(0, 0, CW, CH);
+      ['#A77B1D', '#F7E6A1', '#B8862B', '#FBEFB6', '#9C6F17'].forEach(function(col, i){ gold.addColorStop(i / 4, col); });
+      c.strokeStyle = gold;
+      [[90, 70, 8], [118, 98, 3]].forEach(function(f){
+        const a = f[0], b = f[1], k = 100;
+        c.lineWidth = f[2]; c.beginPath();
+        c.moveTo(a + k, b); c.lineTo(CW - a, b); c.lineTo(CW - a, CH - b - k); c.lineTo(CW - a - k, CH - b); c.lineTo(a, CH - b); c.lineTo(a, b + k); c.closePath(); c.stroke();
+      });
+      const rib = function(){
+        const g = c.createLinearGradient(1000, 0, CW, 300);
+        g.addColorStop(0, t[2]); g.addColorStop(.55, t[1]); g.addColorStop(1, t[2]);
+        poly(c, [[960, 0], [CW, 0], [CW, 330], [1850, 190]], g);
+        poly(c, [[1180, 0], [1500, 0], [2000, 250], [2000, 330], [1850, 270]], t[0]);
+        poly(c, [[1840, 190], [2000, 330], [1905, 345]], t[2]);
+      };
+      rib();
+      c.save(); c.translate(CW, CH); c.rotate(Math.PI); rib(); c.restore();
+      c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if(logoImg){
+        const s = Math.min(300 / logoImg.naturalWidth, 250 / logoImg.naturalHeight), w = logoImg.naturalWidth * s, hh_ = logoImg.naturalHeight * s;
+        c.drawImage(logoImg, 340 - w / 2, 285 - hh_ / 2, w, hh_);
+      }else if(d.logoText) line(c, d.logoText, 340, 285, 80, 330, FT, '700', t[0]);
+      const ink = t[0], dark = t[2];
+      line(c, d.title, 1060, 275, 190, 980, FT, '700', ink);
+      lines(c, d.top, 1000, 470, 54, 82, 1500, FB, '700', ink, 3);
+      if(d.give.trim()){
+        c.font = '700 52px ' + FS;
+        const w = Math.min(1100, Math.max(620, c.measureText(d.give).width + 140));
+        c.fillStyle = ink; c.beginPath();
+        const x = 1000 - w / 2, y = 655, r = 48;
+        c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + 96, r); c.arcTo(x + w, y + 96, x, y + 96, r); c.arcTo(x, y + 96, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill();
+        line(c, d.give, 1000, 705, 52, w - 80, FS, '700', '#fff');
+      }
+      line(c, d.name || (d.g === 'f' ? 'اسم الطالبة' : 'اسم الطالب'), 1000, 838, 96, 1500, FS, '700', d.name ? dark : '#B9AFB6');
+      c.fillStyle = ink; c.fillRect(590, 902, 820, 6);
+      line(c, d.reason, 1000, 988, 82, 1660, FB, '700', ink);
+      lines(c, d.wish, 1000, 1094, 52, 76, 1500, FB, '400', dark, 2);
+      line(c, d.role, 1000, 1228, 44, 600, FS, '700', ink);
+      line(c, d.teacher, 1000, 1283, 42, 600, FS, '500', ink);
+      line(c, d.date || hijri(), 1560, 1283, 38, 420, FS, '500', ink);
+    }
+    function redraw(){
+      draw();
+      if(document.fonts && document.fonts.load){
+        const all = d.title + d.top + d.give + d.name + d.reason + d.wish + d.role + d.teacher;
+        Promise.all([document.fonts.load('700 60px "Aref Ruqaa"', all), document.fonts.load('700 60px "Amiri"', all), document.fonts.load('400 60px "Amiri"', all), document.fonts.load('700 60px "Reem Kufi"', all)]).then(draw, function(){});
+      }
+    }
+    const fileName = function(){ return ('شهادة ' + (d.name || 'تقدير')).replace(/[\\/:*?"<>|#&'()]+/g, ' ').trim() + '.png'; };
+    const toBlob = function(){ return new Promise(function(ok){ draw(); cvs.toBlob(ok, 'image/png'); }); };
+    async function download(){
+      const blob = await toBlob(), url = URL.createObjectURL(blob);
+      const a = h('a', {href:url, download:fileName()}); document.body.append(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+      status('تم حفظ الشهادة في «التنزيلات»');
+    }
+    async function share(){
+      const blob = await toBlob();
+      try{
+        const f = new File([blob], fileName(), {type:'image/png'});
+        if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:d.title}); return; }
+        await download();
+      }catch(e){ if(!e || e.name !== 'AbortError') await download(); }
+    }
+    async function toBoard(){
+      const f = new File([await toBlob()], fileName(), {type:'image/png'});
+      close(); await importFiles([f], 'الشهادات');
+    }
+    function close(){ if(ov){ ov.remove(); ov = null; cvs = null; } }
+    function field(key, label, rows, list){
+      const inp = rows ? h('textarea', {rows:String(rows), dir:'rtl'}) : h('input', {type:'text', dir:'rtl', list:list || null, autocomplete:'off'});
+      inp.value = d[key]; if(key === 'date') inp.placeholder = hijri();
+      inp.addEventListener('input', function(){ d[key] = inp.value; keep(); clearTimeout(timer); timer = setTimeout(redraw, 120); });
+      return h('label', null, h('span', null, label), inp);
+    }
+    function open(){
+      close(); closePop();
+      cvs = h('canvas', {width:String(CW), height:String(CH), 'aria-label':'معاينة الشهادة'});
+      const names = h('datalist', {id:'certnames'});
+      ((STU && STU.list) || []).forEach(function(x){ names.append(h('option', {value:x.n})); });
+      const themes = h('div', {class:'certrow', role:'group', 'aria-label':'لون الشهادة'});
+      Object.keys(THEMES).forEach(function(k){
+        themes.append(h('button', {type:'button', class:'certsw', title:k, 'aria-label':'لون ' + k, 'aria-pressed':String(d.theme === k), style:'background:' + THEMES[k][1],
+          onclick:function(e){ d.theme = k; keep(); themes.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); }); e.currentTarget.setAttribute('aria-pressed', 'true'); redraw(); }}));
+      });
+      const gender = h('div', {class:'certrow'});
+      [['m', 'ولد 👦'], ['f', 'بنت 👧']].forEach(function(x){
+        gender.append(h('button', {type:'button', class:'btn', 'aria-pressed':String(d.g === x[0]), onclick:function(){
+          const old = G[d.g]; d.g = x[0];
+          ['give', 'reason', 'wish'].forEach(function(k){ if(d[k] === old[k]) d[k] = G[d.g][k]; });
+          keep(); open();
+        }}, x[1]));
+      });
+      const file = h('input', {type:'file', accept:'image/*', hidden:true});
+      file.addEventListener('change', function(){
+        const f = file.files && file.files[0]; if(!f) return;
+        const url = URL.createObjectURL(f), im = new Image();
+        im.onload = function(){
+          const s = Math.min(1, 500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          d.logo = c.toDataURL('image/png'); URL.revokeObjectURL(url); keep(); loadLogo();
+        };
+        im.onerror = function(){ status('تعذر فتح صورة اللوجو'); };
+        im.src = url;
+      });
+      const form = h('div', {class:'certform'}, names,
+        gender, themes,
+        field('name', 'اسم الطالب / الطالبة', 0, 'certnames'),
+        field('title', 'عنوان الشهادة'),
+        field('top', 'الكلام اللي فوق (لحد ٣ سطور)', 3),
+        field('give', 'السطر داخل الشريط الملون'),
+        field('reason', 'سبب التكريم'),
+        field('wish', 'الدعاء والوصية (سطرين)', 2),
+        field('role', 'صفة الموقّع'),
+        field('teacher', 'اسم المعلم'),
+        field('date', 'التاريخ (سيبه فاضي = تاريخ النهارده الهجري)'),
+        field('logoText', 'اسم بدل اللوجو (لو مفيش صورة)'),
+        h('div', {class:'certrow'}, file,
+          h('button', {type:'button', class:'btn', onclick:function(){ file.click(); }}, '🖼️ اختار صورة اللوجو'),
+          h('button', {type:'button', class:'btn', onclick:function(){ d.logo = ''; keep(); loadLogo(); }}, 'شيل اللوجو')),
+        h('button', {type:'button', class:'btn', onclick:function(){ const o = d; d = DEF(); d.logo = o.logo; d.teacher = o.teacher; d.name = o.name; keep(); open(); }}, 'رجّع الكلام الأصلي'));
+      ov = h('div', {class:'certov', role:'dialog', 'aria-label':'شهادة التقدير'},
+        h('div', {class:'certbar'}, h('b', null, '🎓 شهادة التقدير'),
+          h('button', {type:'button', class:'btn go', onclick:download}, '⬇️ حفظ على الجهاز'),
+          h('button', {type:'button', class:'btn', onclick:share}, '📤 إرسال'),
+          h('button', {type:'button', class:'btn', onclick:toBoard}, '📌 على السبورة'),
+          h('button', {type:'button', class:'btn', onclick:close}, '✕ إغلاق')),
+        h('div', {class:'certbody'}, h('div', {class:'certprev'}, cvs), form));
+      ov.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Escape') close(); });
+      $('#app').append(ov);
+      loadLogo(); redraw();
+    }
+    $('#certbtn').onclick = open;
+  })();
+
   /* ---------- wide screens: tools on both sides, one top bar ---------- */
   (function(){
     const app = $('#app'), bar = $('.brandbar'), work = $('#workarea');
@@ -3223,7 +3462,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
         const t = function(s){ return document.querySelector(s); };
         ['#msel', '#mdraw', '[data-tool="pen"]', '[data-tool="hl"]', '[data-tool="brush"]', '[data-tool="erase"]', '#shapebtn', '#stkbtn', '#addtext'].forEach(function(s){ move(t(s), railR); });
         railR.append(inkBtn);
-        ['#filesbtn', '#bgbtn', '#tplbtn', '#tjbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#capbtn', '#gbtn', '#toolsbtn'].forEach(function(s){ move(t(s), railL); });
+        ['#filesbtn', '#bgbtn', '#tplbtn', '#tjbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#capbtn', '#gbtn', '#certbtn', '#toolsbtn'].forEach(function(s){ move(t(s), railL); });
         move($('#colors'), ink.querySelector('.inkc')); move($('#sizes'), ink.querySelector('.inks'));
         bar.insertBefore(hist, $('#updbtn').parentNode);
         ['#undo', '#redo', '#clear'].forEach(function(s){ move($(s), hist); });
