@@ -578,6 +578,35 @@ body{padding:0 !important}
 #camlayer .camv{width:100% !important; max-width:none; border-radius:0; touch-action:none; cursor:move}
 #camlayer .camctl{display:none; flex-wrap:wrap; justify-content:center; gap:4px; padding:4px}
 #camlayer .showctl .camctl{display:flex}
+
+/* ===== v16: very thin frames ===== */
+.workarea,.stagecol{gap:2px !important}
+button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; padding:0 4px; min-height:22px}
+.app > .stage,.app .stage{margin:0 !important}
+.app > *{margin-block:0 !important}
+.docs{margin-block:0 !important; min-height:0}
+.app{gap:2px !important; padding:1px !important}
+.brandbar{border-radius:6px !important}
+.board,.stage{border-radius:3px !important}
+.dock{border-radius:6px !important; padding:1px 2px !important}
+.wg{border-radius:7px !important; border-width:1px; box-shadow:0 2px 10px rgba(10,46,54,.3) !important}
+.wgh{padding:1px 6px !important; min-height:0 !important; gap:4px !important}
+.wgt{font-size:12px !important}
+.wgh .wgx,.wgh .wgsz{width:24px !important; height:22px !important; min-height:0 !important; border-radius:5px; font-size:14px; padding:0}
+.wg-docwin .dwc{gap:3px; padding:2px; flex-wrap:nowrap; overflow-x:auto; justify-content:safe center}
+.wg-docwin .dwc .btn{min-height:26px; height:26px; min-width:28px; padding:0 7px; border-radius:6px; font-size:12px; white-space:nowrap; flex:0 0 auto}
+.wg-docwin .dwc input[type=number]{width:40px; height:26px; min-height:0; padding:0; border-radius:6px; flex:0 0 auto}
+.wg-docwin .dwc .wsm{white-space:nowrap}
+.rz{width:22px; height:22px; border-radius:0}
+@media (max-width:700px){
+  .brandbar{padding:2px 4px !important; gap:2px 4px !important}
+  .brandbar .hbtn{height:26px; min-height:26px !important; min-width:28px; border-radius:6px}
+  .pager .pgb{min-height:22px; font-size:11px; padding:0 8px}
+  .dock{flex-direction:row !important; align-items:center; flex-wrap:nowrap !important}
+  .dock .modes{display:flex !important; flex-direction:column !important; flex:0 0 auto; gap:2px; width:auto !important; margin:0 !important; padding:0 !important}
+  .dock .modes button{width:28px; height:26px}
+  .dock > :not(.modes){min-width:0; flex:1 1 0}
+}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -742,8 +771,8 @@ body{padding:0 !important}
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '15';
-  const W = 1600, DH = 1000, MAXP = 80;
+  const APP_VER = '16';
+  const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
   const BOARDS = {
@@ -1203,9 +1232,10 @@ body{padding:0 !important}
     const lib = await waitPdfLib();
     if(!lib) throw new Error('تعذّر تحميل قارئ PDF. تأكد من الاتصال بالإنترنت.');
     lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDF_VER + '/pdf.worker.min.js';
-    const buf = await file.arrayBuffer(), pid = uid();
-    await idbOp('readwrite', function(st){ return st.put(new Blob([buf], {type:'application/pdf'}), 'src:' + pid); });
-    const doc = await lib.getDocument({data:new Uint8Array(buf.slice(0)), isEvalSupported:false}).promise;
+    const pid = uid();
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    await idbOp('readwrite', function(st){ return st.put(file.slice(0, file.size, 'application/pdf'), 'src:' + pid); });
+    const doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
     pdfDocs[pid] = Promise.resolve(doc);
     const n = Math.min(doc.numPages, MAXP);
     const name = uniqueGroup(file.name.replace(/\.pdf$/i, ''));
@@ -2627,7 +2657,13 @@ body{padding:0 !important}
     state.pages.forEach(function(p, i){ if((p.grp || '') === gname){ tot++; if(i === state.cur) pos = tot; } });
     bar.append(h('div', {class:'pager', role:'group', 'aria-label':'تبديل الصفحات'},
       h('button', {type:'button', class:'pgb prev', 'aria-label':'الصفحة السابقة', disabled:state.cur === 0, onclick:function(){ go(state.cur - 1); }}, '▶ السابقة'),
-      h('span', {class:'pgn'}, (gname ? gname + ' · ' : 'صفحة ') + pos + ' / ' + tot),
+      h('button', {type:'button', class:'pgn', title:'اذهب إلى صفحة', onclick:function(){
+        const v = parseInt(String(window.prompt('اذهب إلى صفحة رقم (1 - ' + tot + ')', String(pos)) || '').replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
+        if(!v) return;
+        const list = [];
+        state.pages.forEach(function(p, i){ if((p.grp || '') === gname) list.push(i); });
+        go(list[clamp(v, 1, list.length) - 1]);
+      }}, (gname ? gname + ' · ' : 'صفحة ') + pos + ' / ' + tot),
       h('button', {type:'button', class:'pgb next', 'aria-label':'الصفحة التالية', disabled:state.cur >= n - 1, onclick:function(){ go(state.cur + 1); }}, 'التالية ◀'),
       h('button', {type:'button', class:'pgb add', 'aria-label':'صفحة بيضاء جديدة', onclick:function(){ $('#newpage').click(); }}, '+ صفحة')));
     if(!hasDocs) return;
@@ -2669,6 +2705,7 @@ body{padding:0 !important}
     if(!p.bg && sc){
       const im = new Image(); im.onload = function(){ g.drawImage(im, 0, 0, 160, 100); finish(); }; im.src = sceneUrl(p.scene); return;
     }
+    if(p.bg){ g.fillStyle = '#868E96'; g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.fillText(p.title || '', 80, 58); }
     finish();
   }
   function thumbFor(p){
@@ -3453,11 +3490,22 @@ body{padding:0 !important}
     status('جاري تجهيز النسخة الاحتياطية…');
     try{
       const d = snapshot(); d.v = 3; d.bgData = {};
+      let big = false;
       for(let i = 0; i < state.pages.length; i++){
-        const id = state.pages[i].bg;
+        let id = state.pages[i].bg;
+        if(id && id.indexOf('pdf:') === 0){
+          const key = 'src:' + id.split(':')[1];
+          if(d.bgData[key] === undefined){
+            const src = await idbOp('readonly', function(st){ return st.get(key); });
+            if(src && src.size <= 30 * 1048576) d.bgData[key] = await blobToDataUrl(src);
+            else { d.bgData[key] = ''; big = true; }
+          }
+          continue;
+        }
         if(id && !d.bgData[id] && await ensureBg(id) && bgBlobs[id]) d.bgData[id] = await blobToDataUrl(bgBlobs[id]);
       }
-      status('');
+      Object.keys(d.bgData).forEach(function(k){ if(!d.bgData[k]) delete d.bgData[k]; });
+      status(big ? 'النسخة لا تشمل ملفات PDF الكبيرة. احتفظ بالملف الأصلي.' : '', 8000);
       await saveFile('yahya-board-backup-' + new Date().toISOString().slice(0, 10) + '.json', new Blob([JSON.stringify(d)], {type:'application/json'}));
     }catch(e){ status('تعذّر تجهيز النسخة الاحتياطية.', 6000); }
   }
