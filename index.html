@@ -607,6 +607,29 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   .dock .modes button{width:28px; height:26px}
   .dock > :not(.modes){min-width:0; flex:1 1 0}
 }
+
+/* ===== v17: one small row of tools + search ===== */
+.app .dock .sizes{gap:2px !important}
+.app .dock .sizes button{width:28px !important; height:32px !important; min-height:0 !important; min-width:0 !important; border-radius:7px; padding:0}
+.app .dock{flex-direction:row !important; flex-wrap:nowrap !important; align-items:center; gap:3px !important}
+.app .dock .modes{display:flex !important; flex-direction:row !important; flex:0 0 auto !important; width:auto !important; margin:0 !important; padding:0 !important; gap:1px}
+.app .dock .modes button{width:24px !important; height:30px !important; min-height:0 !important}
+.app .dock > .dockbody{flex-direction:row !important; flex-wrap:nowrap !important; align-items:center; overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:none; flex:1 1 0 !important; min-width:0; gap:2px}
+.app .dock > .dockbody::-webkit-scrollbar{display:none}
+.app[data-mode] .dock .dockbody .drow{width:auto !important; flex:0 0 auto !important; flex-wrap:nowrap !important; overflow:visible !important; gap:2px; padding-block:2px !important}
+.app[data-mode] .dock .dockbody .tgrid{flex-wrap:nowrap !important; gap:2px}
+.app[data-mode] .dock .dockbody .tbtn{width:33px !important; min-width:0; height:32px !important; min-height:32px !important; border-radius:7px; flex:0 0 auto}
+.app[data-mode] .dock .dockbody .tbtn .ic,.app[data-mode] .dock .dockbody .tbtn svg{width:14px !important; height:14px !important}
+.app[data-mode] .dock .dockbody .tbtn span{font-size:7.5px !important; line-height:1.15; white-space:nowrap}
+.app .dock .dockbody .cgrid{grid-template-columns:repeat(6,14px) !important; gap:2px}
+.app .dock .dockbody .sw{width:14px !important; height:14px !important}
+#srch{position:fixed; inset:0; z-index:80; background:rgba(10,46,54,.45); display:flex; justify-content:center; align-items:flex-start; padding:8vh 10px}
+#srch .srbox{width:min(560px,100%); max-height:80vh; display:flex; flex-direction:column; background:var(--panel); color:var(--fg); border-radius:12px; padding:8px; gap:8px}
+#srch .srhead{display:flex; gap:6px}
+#srch input{flex:1; min-width:0; font:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg)}
+#srch .srres{overflow:auto; display:grid; gap:4px}
+#srch .srit{display:grid; gap:2px; text-align:start; border:1px solid var(--line); background:transparent; color:inherit; font:inherit; border-radius:8px; padding:7px 10px; cursor:pointer}
+#srch .srit span{font-size:11.5px; color:var(--muted)}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -771,7 +794,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '16';
+  const APP_VER = '17';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -1021,7 +1044,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       const ph = +p.h || DH;
       let texts = Array.isArray(p.texts) ? p.texts : (p.text ? [{id:uid(), x:10, y:26, w:80, fs:+p.fs || 5.4, t:String(p.text)}] : []);
       texts = texts.map(function(t){ return {id:t.id || uid(), x:+t.x || 10, y:t.u === 2 ? (+t.y || 0) : (+t.y || 26) * ph / W, w:+t.w || 80, fs:+t.fs || 5.4, u:2, t:String(t.t || ''), c:/^#[0-9a-f]{6}$/i.test(t.c || '') ? t.c : undefined}; });
-      return {id:p.id || uid(), title:String(p.title || ''), grp:String(p.grp || ''), h:+p.h || DH,
+      return {id:p.id || uid(), bk:p.bk ? String(p.bk) : undefined, title:String(p.title || ''), grp:String(p.grp || ''), h:+p.h || DH,
         strokes:Array.isArray(p.strokes) ? p.strokes : [], redo:[], undoClear:null, bg:p.bg || null,
         pat:p.pat || 'plain', scene:SCENE_MAP[p.scene] ? p.scene : null, texts:texts};
     });
@@ -1065,7 +1088,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       bg:state.bg, cur:state.cur, G:state.G, tj:state.tj,
       widgets:state.widgets.map(function(w){ return {id:w.id, type:w.type, x:w.x, y:w.y, s:w.s, d:w.d}; }),
       pages:state.pages.map(function(p){
-        return {id:p.id, title:p.title, grp:p.grp, h:p.h, strokes:p.strokes, bg:p.bg, pat:p.pat, scene:p.scene, texts:p.texts};
+        return {id:p.id, title:p.title, grp:p.grp, bk:p.bk, h:p.h, strokes:p.strokes, bg:p.bg, pat:p.pat, scene:p.scene, texts:p.texts};
       })
     };
   }
@@ -1247,7 +1270,11 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       p.bg = 'pdf:' + pid + ':' + i; p.grp = name; p.title = 'ص ' + i;
       p.h = clamp(Math.round(W * v.height / v.width), 500, 5200);
       state.pages.push(p);
-      if(first < 0) first = state.pages.length - 1;
+      if(first < 0){
+        first = state.pages.length - 1;
+        const bk = Object.keys(BOOKS).filter(function(k){ return BOOKS[k].size === file.size && BOOKS[k].n === doc.numPages; })[0];
+        if(bk) p.bk = bk;
+      }
     }
     if(doc.numPages > n) status('تمت إضافة أول ' + n + ' صفحة فقط من «' + name + '».', 8000);
     return first;
@@ -2860,6 +2887,68 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     });
     const sm = $('#msel'), sd = $('#mdraw'); // leaving tools mode hides the panel
     sd.addEventListener('click', function(){ panel.hidden = true; });
+  })();
+
+  /* ---------- search ---------- */
+  const BOOKS = {"bs2":{"n":64,"size":21000130,"key":"بصاير","idx":[[5,"فهرس السور"],[6,"سورة الضحى: عدد الآيات ومكان النزول وموضوعاتها"],[7,"سبب نزول سورة الضحى"],[8,"تفسير سورة الضحى"],[10,"سورة الشرح"],[11,"سبب نزول سورة الشرح"],[12,"تفسير سورة الشرح"],[13,"سورة التين"],[14,"تفسير سورة التين"],[15,"سورة العلق"],[16,"سبب نزول سورة العلق (اقرأ، أبو جهل)"],[17,"تفسير سورة العلق"],[20,"سورة القدر (ليلة القدر)"],[21,"تفسير سورة القدر"],[22,"سورة البينة"],[23,"تفسير سورة البينة"],[26,"سورة الزلزلة"],[27,"تفسير سورة الزلزلة"],[28,"سورة العاديات"],[29,"تفسير سورة العاديات"],[31,"سورة القارعة"],[32,"تفسير سورة القارعة"],[34,"سورة التكاثر"],[35,"تفسير سورة التكاثر"],[36,"سورة العصر"],[37,"تفسير سورة العصر"],[38,"سورة الهمزة"],[39,"سبب نزول سورة الهمزة"],[40,"تفسير سورة الهمزة"],[41,"سورة الفيل (أبرهة، الكعبة)"],[42,"سبب نزول سورة الفيل"],[43,"تفسير سورة الفيل"],[44,"سورة قريش"],[45,"سبب نزول سورة قريش"],[46,"تفسير سورة قريش"],[47,"سورة الماعون"],[48,"سبب نزول سورة الماعون"],[49,"تفسير سورة الماعون"],[50,"سورة الكوثر"],[51,"سبب نزول سورة الكوثر"],[52,"تفسير سورة الكوثر"],[53,"سورة الكافرون"],[55,"سورة النصر"],[57,"سورة المسد (أبو لهب)"],[59,"سورة الإخلاص"],[60,"فضل سورة الإخلاص"],[61,"سورة الفلق"],[62,"فضل سورة الفلق"],[63,"سورة الناس"],[64,"فضل سورة الناس"]]},"maps":{"n":43,"size":8562532,"key":"الخرايط","idx":[[4,"خريطة ذهنية سورة الناس"],[5,"خريطة ذهنية سورة الفلق"],[6,"خريطة ذهنية سورة الإخلاص"],[7,"خريطة ذهنية سورة المسد"],[8,"خريطة ذهنية سورة النصر"],[9,"خريطة ذهنية سورة الكافرون"],[10,"خريطة ذهنية سورة الكوثر"],[11,"خريطة ذهنية سورة الماعون"],[12,"خريطة ذهنية سورة قريش"],[13,"خريطة ذهنية سورة الفيل"],[14,"خريطة ذهنية سورة الهمزة"],[15,"خريطة ذهنية سورة العصر"],[16,"خريطة ذهنية سورة التكاثر"],[17,"خريطة ذهنية سورة القارعة"],[18,"خريطة ذهنية سورة العاديات"],[19,"خريطة ذهنية سورة الزلزلة"],[20,"خريطة ذهنية سورة البينة"],[21,"خريطة ذهنية سورة القدر"],[22,"خريطة ذهنية سورة العلق"],[23,"خريطة ذهنية سورة التين"],[24,"خريطة ذهنية سورة الشرح"],[25,"خريطة ذهنية سورة الضحى"],[26,"خريطة ذهنية سورة الليل"],[27,"خريطة ذهنية سورة الشمس"],[28,"خريطة ذهنية سورة البلد"],[29,"خريطة ذهنية سورة الفجر"],[30,"خريطة ذهنية سورة الغاشية"],[31,"خريطة ذهنية سورة الأعلى"],[32,"خريطة ذهنية سورة الطارق"],[33,"خريطة ذهنية سورة البروج"],[34,"خريطة ذهنية سورة الانشقاق"],[35,"خريطة ذهنية سورة المطففين"],[36,"خريطة ذهنية سورة الانفطار"],[37,"خريطة ذهنية سورة التكوير"],[38,"خريطة ذهنية سورة عبس"],[39,"خريطة ذهنية سورة النازعات"],[41,"خريطة ذهنية سورة النبأ"]]},"mub":{"n":121,"size":10269664,"key":"المبسط","idx":[[3,"تعريف التجويد لغة واصطلاحا"],[4,"أقسام التجويد النظري والعملي وحكمه"],[5,"طرق تعلم التجويد: الرواية والدراية"],[6,"فضل وآداب تلاوة القرآن"],[8,"أحاديث في فضل تلاوة القرآن"],[16,"آداب القارئ قبل التلاوة"],[17,"آداب القارئ أثناء التلاوة (سجود التلاوة)"],[18,"آداب القارئ بعد التلاوة"],[19,"اللحن وأقسامه"],[20,"اللحن الجلي واللحن الخفي"],[24,"سند رواية حفص عن عاصم"],[25,"الاستعاذة والبسملة"],[27,"الاستعاذة: تعريفها وحكمها وصيغتها"],[28,"حالات الاستعاذة: الجهر والإسرار"],[29,"أوجه التعوذ مع البسملة في أول السورة"],[30,"البسملة: تعريفها وحكمها"],[31,"أوجه البسملة وسط السورة"],[32,"أوجه البسملة بين السورتين"],[33,"أحكام النون الساكنة والتنوين"],[36,"تعريف النون الساكنة والتنوين"],[37,"الفرق بين النون الساكنة والتنوين"],[40,"الإظهار: تعريفه وحروفه وأمثلة"],[42,"تطبيقات على الإظهار"],[43,"الإدغام: تعريفه وحروفه يرملون"],[45,"مستثنيات الإدغام"],[46,"الإدغام الكامل والناقص"],[47,"الإدغام بغنة وبغير غنة"],[48,"تطبيقات على الإدغام"],[49,"الإخفاء: تعريفه وحروفه"],[51,"الفرق بين الإدغام والإخفاء"],[52,"تطبيقات على الإخفاء"],[53,"القلب (الإقلاب) حرف الباء"],[55,"تطبيقات على القلب"],[56,"ملخص أحكام النون الساكنة والتنوين"],[57,"ضبط المصحف: علامات الإظهار والإدغام والإخفاء والقلب"],[58,"تدريبات واختبارات النون الساكنة"],[74,"أحكام الميم الساكنة"],[77,"الإخفاء الشفوي"],[79,"إدغام مثلين صغير (الإدغام الشفوي)"],[81,"الإظهار الشفوي"],[83,"ملخص أحكام الميم الساكنة وتدريبات"],[87,"المدود"],[89,"أصل المد ودليله"],[90,"مراتب أزمنة المدود"],[91,"تعريف المد والقصر"],[92,"حروف المد واللين"],[93,"المد الأصلي الطبيعي"],[94,"ملحقات المد الطبيعي"],[95,"مد الصلة الصغرى"],[96,"مد البدل"],[97,"مد العوض"],[98,"مد التمكين"],[102,"المد الطبيعي الثنائي"],[104,"المد الفرعي بسبب الهمز أو السكون"],[107,"المد الواجب المتصل"],[108,"المد الجائز المنفصل"],[109,"مد الصلة الكبرى"],[111,"المد اللازم: الكلمي والحرفي"],[112,"المد العارض للسكون"],[113,"مد اللين"],[114,"المد في حروف أوائل السور"],[115,"الحروف المقطعة في أوائل السور"],[117,"أنواع المدود ومقاديرها (جدول)"],[120,"خريطة ملخص المدود"]]},"mus":{"n":88,"size":27312942,"key":"المصور","idx":[[3,"مقدمة الكتاب"],[5,"كيفية تدريس حصة التجويد"],[6,"نموذج تطبيقي للحصة"],[7,"الفاتحة والأخطاء الشائعة في الاستعاذة والفاتحة"],[9,"التشهد والأخطاء الشائعة فيه"],[10,"لام التعريف: ال القمرية"],[14,"ال الشمسية"],[18,"الميم والنون المشددتين (الغنة)"],[20,"حكم الميم الساكنة: الإدغام"],[24,"الإخفاء الشفوي"],[27,"الإظهار الشفوي"],[29,"أحكام النون الساكنة والتنوين: الإظهار الحلقي"],[33,"الإقلاب"],[35,"الإدغام بغنة"],[38,"الإدغام بغير غنة"],[41,"الإخفاء"],[44,"تلخيص أحكام النون الساكنة والتنوين"],[45,"اختبار عام"],[47,"المد"],[49,"مد حروف أوائل السور"],[54,"تلخيص مد أوائل السور"],[56,"القلقلة: قطب جد ومراتبها"],[59,"الهمس: فحثه شخص سكت"],[61,"التفخيم والترقيق"],[62,"أحكام اللام"],[63,"أحكام الراء: ترقيق وتفخيم"],[65,"الألف"],[66,"الغنة تفخيما وترقيقا"],[67,"همزة الوصل"],[72,"علامات الوقف"],[73,"تنبيهات عند قراءة الرسم المصحفي"],[77,"تنبيهات على إتمام الحركات"],[78,"ما يراعى لحفص"],[80,"اختبار على أحكام التجويد"],[82,"أنشودة جنة الأطفال في تجويد القرآن"],[85,"عبارات تهجي التلاوة بالرسم المصحفي"],[88,"الفهرس"]]}};
+  function norm(s){
+    return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و')
+      .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[_\-\.\(\)،:]/g, ' ').toLowerCase();
+  }
+  function bookFor(name, list){
+    const first = state.pages[list[0]];
+    if(first.bk && BOOKS[first.bk]) return BOOKS[first.bk];
+    const n = norm(name);
+    return Object.keys(BOOKS).map(function(k){ return BOOKS[k]; }).filter(function(b){ return b.n === list.length && (n.indexOf(norm(b.key)) >= 0 || n.indexOf(b.key) >= 0); })[0] || null;
+  }
+  function findAll(q){
+    const words = norm(q).split(/\s+/).filter(Boolean).map(function(w){ return w.length > 3 && w.indexOf('ال') === 0 ? w.slice(2) : w; });
+    if(!words.length) return [];
+    const hit = function(t){ const n = norm(t); return words.every(function(w){ return n.indexOf(w) >= 0; }); };
+    const groups = {}, out = [];
+    state.pages.forEach(function(p, i){ const g = p.grp || ''; (groups[g] = groups[g] || []).push(i); });
+    Object.keys(groups).forEach(function(g){
+      const list = groups[g], book = g ? bookFor(g, list) : null, seen = {};
+      if(book) book.idx.forEach(function(r){
+        const i = list[r[0] - 1];
+        if(i !== undefined && hit(r[1])){ seen[i] = 1; out.push({i:i, t:r[1], g:g, n:r[0]}); }
+      });
+      list.forEach(function(i, k){
+        const t = state.pages[i].title || '';
+        (state.pages[i].texts || []).forEach(function(x){ if(!seen[i] && hit(x.t)){ seen[i] = 1; out.push({i:i, t:x.t.slice(0, 80), g:g, n:k + 1}); } });
+        if(!seen[i] && t && !/^ص \d+$/.test(t) && hit(t)) out.push({i:i, t:t, g:g, n:k + 1});
+      });
+      if(g && hit(g) && !out.some(function(r){ return r.g === g; })) out.push({i:list[0], t:'أول الملف', g:g, n:1});
+    });
+    return out.slice(0, 80);
+  }
+  function openSearch(){
+    closePop();
+    const old = $('#srch'); if(old){ old.remove(); return; }
+    const res = h('div', {class:'srres'});
+    const inp = h('input', {type:'search', placeholder:'اكتب اسم سورة أو حكم: الضحى، القلقلة، المد…', 'aria-label':'كلمة البحث'});
+    const box = h('div', {id:'srch', role:'dialog', 'aria-label':'بحث'},
+      h('div', {class:'srbox'}, h('div', {class:'srhead'}, inp, h('button', {class:'btn', type:'button', onclick:function(){ box.remove(); }}, 'إغلاق')), res));
+    const run = function(){
+      res.innerHTML = '';
+      if(!inp.value.trim()){ res.append(h('p', {class:'wsm'}, 'البحث في الملفات المضافة من «ملفاتي» وفي أسماء الصفحات.')); return; }
+      const list = findAll(inp.value);
+      if(!list.length){ res.append(h('p', {class:'wsm'}, 'لا توجد نتائج. تأكد أن الملف مضاف من «ملفاتي».')); return; }
+      list.forEach(function(r){
+        res.append(h('button', {type:'button', class:'srit', onclick:function(){ box.remove(); go(r.i); }},
+          h('strong', null, r.t), h('span', null, (r.g || 'السبورة') + ' · صفحة ' + r.n)));
+      });
+    };
+    inp.addEventListener('input', run);
+    box.addEventListener('click', function(e){ if(e.target === box) box.remove(); });
+    box.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Escape') box.remove(); });
+    $('#app').append(box); run(); inp.focus();
+  }
+  (function(){
+    const top = $('#savebtn');
+    if(top) top.before(h('button', {class:'hbtn', type:'button', id:'srchbtn', 'aria-label':'بحث', onclick:openSearch}, '🔍'));
+    const row = $('#bgbtn') && $('#bgbtn').parentNode;
+    if(row) row.prepend(h('button', {class:'tbtn', type:'button', id:'srchtool', onclick:openSearch}, h('span', {'aria-hidden':'true'}, '🔍'), h('span', null, 'بحث')));
   })();
 
   /* ---------- big-screen modes ---------- */
