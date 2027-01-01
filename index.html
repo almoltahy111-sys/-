@@ -715,6 +715,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 .app.rails .tophist .tbtn{background:rgba(255,255,255,.14) !important; color:#fff !important; border:1px solid rgba(255,255,255,.2) !important}
 .app.rails .tophist .tbtn svg{color:#fff !important}
 .app.rails .tophist .tbtn:disabled{opacity:.4}
+
+.sizes .smb, .app.rails #inkpop .sizes button.smb{width:auto; height:36px; flex:0 0 auto; white-space:nowrap; padding:0 10px; border-radius:10px; border:1px solid rgba(8,127,91,.35); background:#E6FCF5; color:#087F5B; font:600 12px "Readex Pro",system-ui,sans-serif; cursor:pointer}
+.app.rails #inkpop .sizes{flex-wrap:wrap; justify-content:center; max-width:170px}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -879,7 +882,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '18';
+  const APP_VER = '19';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -1754,14 +1757,51 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     const r = cv.getBoundingClientRect(), f = W / r.width;
     return [Math.round((e.clientX - r.left) * f * 10) / 10, Math.round((e.clientY - r.top) * f * 10) / 10];
   }
+  /* ---------- تنعيم خط اليد ---------- */
+  const SM = [{n:'مطفي', a:1, passes:0}, {n:'خفيف', a:.65, passes:1}, {n:'متوسط', a:.45, passes:3}, {n:'قوي', a:.28, passes:6}];
+  let smIdx = 2;
+  try{ const v = localStorage.getItem('yahya-smooth'); if(v !== null && SM[+v]) smIdx = +v; }catch(_){}
+  let smPos = null, smRaw = null, penAt = -1e9;
+  const FREE = function(t){ return t === 'pen' || t === 'brush' || t === 'hl'; };
+  function smoothStroke(p, passes){
+    if(!passes || p.length < 3) return p;
+    const q = [p[0]], STEP = 4;
+    let last = p[0];
+    for(let i = 1; i < p.length; i++){
+      const b = p[i], d = Math.hypot(b[0] - last[0], b[1] - last[1]), n = Math.floor(d / STEP);
+      for(let j = 1; j <= n; j++) q.push([last[0] + (b[0] - last[0]) * j * STEP / d, last[1] + (b[1] - last[1]) * j * STEP / d]);
+      if(n) last = q[q.length - 1];
+    }
+    const end = p[p.length - 1];
+    if(Math.hypot(end[0] - last[0], end[1] - last[1]) > .5) q.push(end);
+    const N = q.length, keep = [];
+    for(let i = 0; i < N; i++){
+      const a = q[Math.max(0, i - 3)], b = q[i], c = q[Math.min(N - 1, i + 3)];
+      const ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1], m = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+      keep.push(m > 0 && (ux * vx + uy * vy) / m < 0.2);   /* أسنان الحروف تفضل حادة */
+    }
+    let cur = q;
+    for(let k_ = 0; k_ < passes * 2; k_++){
+      cur = cur.map(function(c, i){
+        if(i === 0 || i === N - 1 || keep[i]) return c;
+        return [(cur[i-1][0] + 2 * c[0] + cur[i+1][0]) / 4, (cur[i-1][1] + 2 * c[1] + cur[i+1][1]) / 4];
+      });
+    }
+    return cur.map(function(c){ return [Math.round(c[0] * 10) / 10, Math.round(c[1] * 10) / 10]; });
+  }
   cv.addEventListener('pointerdown', function(e){
     if(mode !== 'draw') return;
+    /* إيدك وهي ساندة على الشاشة متقطعش الخط */
+    if(ds && e.pointerId !== pid) return;
+    if(e.pointerType === 'pen') penAt = performance.now();
+    else if(e.pointerType === 'touch' && performance.now() - penAt < 1500) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     closePop();
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     pid = e.pointerId;
     const a = pt(e), sz = SIZES[sizeIdx];
+    smPos = a.slice(); smRaw = a.slice();
     if(tool === 'laser'){ laserOn = true; laserPush(a); return; }
     if(tool === 'cane'){ caneHit(a); pid = null; return; }
     if(tool === 'sticker'){
@@ -1783,7 +1823,13 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     if(!evs.length) evs = [e];
     evs.forEach(function(ev){
-      const p = pt(ev), l = ds.p[ds.p.length - 1];
+      let p = pt(ev); const l = ds.p[ds.p.length - 1];
+      if(FREE(ds.t)){
+        const al = SM[smIdx].a;
+        smRaw = p;
+        smPos = [smPos[0] + (p[0] - smPos[0]) * al, smPos[1] + (p[1] - smPos[1]) * al];
+        p = [Math.round(smPos[0] * 10) / 10, Math.round(smPos[1] * 10) / 10];
+      }
       if(Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.2) ds.p.push(p);
     });
     if(!pRaf) pRaf = requestAnimationFrame(function(){ pRaf = 0; present(); });
@@ -1794,6 +1840,12 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     const s = ds;
     ds = null; pid = null;
     if(SHAPES.indexOf(s.t) >= 0 && Math.hypot(s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]) < 6){ present(); return; }
+    if(FREE(s.t) && s.p.length > 1){
+      for(let i = 0; i < 4; i++){ smPos = [smPos[0] + (smRaw[0] - smPos[0]) * .5, smPos[1] + (smRaw[1] - smPos[1]) * .5]; s.p.push(smPos.slice()); }
+      s.p.push(smRaw.slice());
+      s.p = smoothStroke(s.p, SM[smIdx].passes);
+    }
+    if(e.pointerType === 'pen') penAt = performance.now();
     const pg = page();
     pg.strokes.push(s); pg.redo = []; pg.undoClear = null;
     bctx.setTransform(k,0,0,k,0,0);
@@ -1929,6 +1981,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       box.append(h('button', {type:'button', class:'szb', 'aria-label':['رفيع','متوسط','عريض'][i], 'aria-pressed':String(i === sizeIdx),
         onclick:function(){ sizeIdx = i; renderSizes(); }}, h('i', {style:'width:' + d + 'px;height:' + d + 'px'})));
     });
+    box.append(h('button', {type:'button', class:'smb', 'aria-label':'تنعيم الخط: ' + SM[smIdx].n,
+      onclick:function(){ smIdx = (smIdx + 1) % SM.length; try{ localStorage.setItem('yahya-smooth', String(smIdx)); }catch(_){} renderSizes(); status('تنعيم الخط: ' + SM[smIdx].n); }},
+      '✨ تنعيم: ' + SM[smIdx].n));
   }
 
   /* ---------- templates ---------- */
