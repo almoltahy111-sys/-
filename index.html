@@ -718,6 +718,40 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 
 .sizes .smb, .app.rails #inkpop .sizes button.smb{width:auto; height:36px; flex:0 0 auto; white-space:nowrap; padding:0 10px; border-radius:10px; border:1px solid rgba(8,127,91,.35); background:#E6FCF5; color:#087F5B; font:600 12px "Readex Pro",system-ui,sans-serif; cursor:pointer}
 .app.rails #inkpop .sizes{flex-wrap:wrap; justify-content:center; max-width:170px}
+
+/* ===== v20: one-line top bar + hide side icons ===== */
+.brandbar{flex-wrap:nowrap !important; gap:4px !important; min-width:0; overflow:hidden}
+.brandbar .brand{flex:0 0 auto; min-width:0}
+.brandbar .grp{flex-wrap:nowrap !important; flex:0 0 auto; gap:3px !important}
+.brandbar .hbtn{height:30px !important; min-height:30px !important; min-width:30px !important; padding:0 5px !important}
+.brandbar .hbtn svg{width:16px !important; height:16px !important}
+.brandbar #pgbtn .n{display:none}
+.brandbar #savebtn .hl{display:none}
+.brandbar #docs{display:flex !important; flex:1 0 auto !important; justify-content:center; align-items:center; overflow:visible !important; margin:0 !important; padding:0 !important; min-height:0; background:none; border:0; box-shadow:none}
+.brandbar #docs .dchip{display:none !important}
+.brandbar #docs .pager{flex:0 0 auto; display:flex; flex-wrap:nowrap; gap:3px; margin:0; padding:1px 3px}
+.brandbar #docs .pager .prev, .brandbar #docs .pager .next, .brandbar #docs .pager .add{font-size:0 !important; width:26px; min-width:0; height:26px; min-height:0; padding:0 !important}
+.brandbar #docs .pager .prev::after{content:'›'; font-size:19px}
+.brandbar #docs .pager .next::after{content:'‹'; font-size:19px}
+.brandbar #docs .pager .add::after{content:'+'; font-size:19px}
+.brandbar #docs .pager .pgn{white-space:nowrap; min-width:0; padding:0 4px; font-size:12px}
+.brandbar.f1 .brand h1 .sub, .brandbar.f1 .savest{display:none}
+.brandbar.f2 .brand h1{display:none}
+.brandbar.f2 #updbtn .hl2{font-size:0}
+.brandbar.f2 #updbtn .hl2::after{content:'🔄'; font-size:14px}
+.brandbar.f3 #zfit, .brandbar.f3 #full{display:none}
+.brandbar.f4 .brand{display:none}
+.brandbar.f4 .hbtn{min-width:27px !important; padding:0 2px !important}
+.brandbar.f4{gap:2px !important}
+.brandbar.f4 .grp{gap:2px !important}
+.railx, .railfab{border:0; cursor:pointer; background:#E9ECEF; color:#495057; font:700 13px system-ui,sans-serif}
+.rail .railx{width:46px; height:22px; flex:0 0 22px; border-radius:8px}
+.railfab{position:fixed; top:50%; transform:translateY(-50%); width:22px; height:64px; z-index:55; background:rgba(14,107,115,.85); color:#fff}
+.railfab[hidden]{display:none}
+.railfab.r{right:0; border-radius:12px 0 0 12px}
+.railfab.l{left:0; border-radius:0 12px 12px 0}
+.app.rails.noR #railR, .app.rails.noL #railL{display:none !important}
+.stk.badge{min-height:40px}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -882,7 +916,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '19';
+  const APP_VER = '20';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -899,7 +933,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   const SHAPE_NAMES = {line:['خط','line'], arrow:['سهم','arrow'], rect:['مستطيل','square'], ellipse:['دائرة','circle']};
   const BADGE = function(arr, g){ return arr.map(function(a){ return {x:a[0], b:a[1], g:g}; }); };
   const EMO = function(str, g){ return str.split(' ').map(function(x){ return {x:x, b:null, g:g}; }); };
-  const STICKER_GROUPS = ['تشجيع', 'عبارات', 'مرح'];
+  const STICKER_GROUPS = ['تشجيع', 'عبارات', 'مرح', 'تشجيع للولاد 👦', 'تشجيع للبنات 👧'];
   const STICKERS = [].concat(
     EMO('⭐ 🌟 ✨ 🎉 🎊 👏 🙌 💯 👍 💪 🏆 🥇 🌈 ❤️ 🌙 📖 📿 🕌 🌹 🤲', 0),
     BADGE([['ما شاء الله','#1FA971'], ['بارك الله فيك','#2F6FEB'], ['أحسنت','#D97706'], ['ممتاز','#8B5CF6'], ['جزاك الله خيرًا','#DC2626'],
@@ -907,7 +941,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       ['إجابة صحيحة','#16A34A'], ['نجم الحلقة','#CA8A04']], 1),
     EMO('😂 🤣 😜 🥴 😴 🙈 🤡 🐢 🐇 🔔 🤔 😎 🥳 🤯', 2),
     BADGE([['ركّز معايا!','#DC2626'], ['إيه ده يا بطل؟','#7C3AED'], ['ذاكر يا شاطر','#0891B2'], ['نايم؟ 😴','#6366F1'],
-      ['اسمع الكلام','#B45309'], ['حفظت؟ 😏','#BE185D'], ['هاتلي الواجب','#0F766E'], ['ما تنساش المراجعة','#1D4ED8']], 2)
+      ['اسمع الكلام','#B45309'], ['حفظت؟ 😏','#BE185D'], ['هاتلي الواجب','#0F766E'], ['ما تنساش المراجعة','#1D4ED8']], 2),
+    BADGE([['أحسنت يا بطل 👏','#2F6FEB'], ['ممتاز يا شاطر ⭐','#0E6B73'], ['ما شاء الله عليك 🌟','#1FA971'], ['بارك الله فيك 🤲','#7C3AED'], ['الله يفتح عليك ✨','#D97706'], ['بطل الحلقة 🏆','#1D4ED8'], ['نجم الحلقة 🌟','#2F6FEB'], ['قارئ متقن 📖','#0E6B73'], ['حافظ متميز 🥇','#1FA971'], ['صوتك جميل 🎙️','#7C3AED'], ['ملك التجويد 👑','#D97706'], ['مجتهد جدًا 💪','#1D4ED8'], ['فخور بيك ❤️','#2F6FEB'], ['برافو عليك 🎉','#0E6B73'], ['مؤدب ومنظم 🌹','#1FA971'], ['حاول تاني يا بطل 🙂','#7C3AED'], ['ركّز يا شاطر 👀','#D97706'], ['راجع حفظك 🔁','#1D4ED8']], 3),
+    BADGE([['أحسنتِ يا بطلة 👏','#DB2777'], ['ممتازة يا شاطرة ⭐','#9333EA'], ['ما شاء الله عليكِ 🌟','#E8590C'], ['بارك الله فيكِ 🤲','#C026D3'], ['الله يفتح عليكِ ✨','#0891B2'], ['بطلة الحلقة 🏆','#BE123C'], ['نجمة الحلقة 🌟','#DB2777'], ['قارئة متقنة 📖','#9333EA'], ['حافظة متميزة 🥇','#E8590C'], ['صوتكِ جميل 🎙️','#C026D3'], ['ملكة التجويد 👑','#0891B2'], ['مجتهدة جدًا 💪','#BE123C'], ['فخور بيكي ❤️','#DB2777'], ['برافو عليكي 🎉','#9333EA'], ['مؤدبة ومنظمة 🌹','#E8590C'], ['حاولي تاني يا بطلة 🙂','#C026D3'], ['ركّزي يا شاطرة 👀','#0891B2'], ['راجعي حفظك 🔁','#BE123C']], 4)
   );
   const SAMPLE = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ';
   const DEF_G = {
@@ -2059,7 +2095,12 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       gs.forEach(function(x){
         pop.append(h('div', {class:'frow'}, h('span', {class:'fn'}, x.g + ' (' + x.n + ' صفحة)'),
           h('button', {class:'btn sm', type:'button', onclick:function(){ closePop(); const i = lastIdx[x.g]; go(i != null && state.pages[i] && (state.pages[i].grp || '') === x.g ? i : x.first); }}, 'فتح'),
-          h('button', {class:'btn sm', type:'button', onclick:function(){ closePop(); openDocWin(x.g); }}, 'نافذة ⧉')));
+          h('button', {class:'btn sm', type:'button', onclick:function(){ closePop(); openDocWin(x.g); }}, 'نافذة ⧉'),
+          h('button', {class:'btn sm', type:'button', 'aria-label':'حذف الملف ' + x.g, onclick:function(e){
+            const b = e.currentTarget;
+            if(b.dataset.sure){ closePop(); delGroup(x.g); return; }
+            b.dataset.sure = '1'; b.textContent = 'تأكيد الحذف؟';
+          }}, '✕')));
       });
       pop.append(h('button', {class:'btn', type:'button', onclick:function(){ closePop(); $('#file').click(); }}, '+ إضافة PDF أو صورة'));
     }else if(kind === 'tajweed'){
@@ -2852,9 +2893,10 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
         const list = [];
         state.pages.forEach(function(p, i){ if((p.grp || '') === gname) list.push(i); });
         go(list[clamp(v, 1, list.length) - 1]);
-      }}, (gname ? gname + ' · ' : 'صفحة ') + pos + ' / ' + tot),
+      }}, pos + ' / ' + tot),
       h('button', {type:'button', class:'pgb next', 'aria-label':'الصفحة التالية', disabled:state.cur >= n - 1, onclick:function(){ go(state.cur + 1); }}, 'التالية ◀'),
       h('button', {type:'button', class:'pgb add', 'aria-label':'صفحة بيضاء جديدة', onclick:function(){ $('#newpage').click(); }}, '+ صفحة')));
+    setTimeout(fitBar, 0);
     if(!hasDocs) return;
     const groups = [];
     state.pages.forEach(function(p, i){ const g = p.grp || ''; if(!groups.some(function(x){ return x.g === g; })) groups.push({g:g, first:i}); });
@@ -2875,6 +2917,14 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     });
     bar.append(h('div', {class:'dchip add'}, h('button', {type:'button', onclick:function(){ $('#file').click(); }}, '+ فتح ملف آخر')));
   }
+  /* الشريط اللي فوق سطر واحد من غير سحب: يخفي الأقل أهمية لحد ما يكفي */
+  function fitBar(){
+    const b = document.querySelector('.brandbar');
+    if(!b || !b.clientWidth) return;
+    b.classList.remove('f1', 'f2', 'f3', 'f4');
+    ['f1', 'f2', 'f3', 'f4'].forEach(function(c){ if(b.scrollWidth > b.clientWidth + 1) b.classList.add(c); });
+  }
+  window.addEventListener('resize', function(){ setTimeout(fitBar, 60); });
   const thumbs = {};
   function paintThumb(c, p){
     const g = c.getContext('2d'), sc = SCENE_MAP[p.scene], b = p.bg ? BOARDS.white : (sc || BOARDS[state.bg]);
@@ -3145,7 +3195,22 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     inkBtn.onclick = function(){ closePop(); ink.hidden = !ink.hidden; };
     ink.addEventListener('click', function(){ setTimeout(paintDot, 0); });
     document.addEventListener('pointerdown', function(e){ if(!ink.hidden && !ink.contains(e.target) && !e.target.closest('#inkbtn')) ink.hidden = true; });
+    bar.insertBefore($('#docs'), $('#updbtn').parentNode);
+    const side = function(k){
+      const R = k === 'R', key = 'yahya-hide' + k, cls = 'no' + k;
+      const set = function(v){
+        app.classList.toggle(cls, v); fab.hidden = !v || !on; closePop(); ink.hidden = true;
+        try{ localStorage.setItem(key, v ? '1' : '0'); }catch(e){}
+        setTimeout(function(){ fitBoard(); fitCanvas(); }, 40);
+      };
+      const btn = h('button', {type:'button', class:'railx', 'aria-label':'إخفاء الأيقونات', title:'إخفاء الأيقونات', onclick:function(){ set(true); }}, R ? '❯' : '❮');
+      const fab = h('button', {type:'button', class:'railfab ' + (R ? 'r' : 'l'), hidden:true, 'aria-label':'إظهار الأيقونات', title:'إظهار الأيقونات', onclick:function(){ set(false); }}, R ? '❮' : '❯');
+      (R ? railR : railL).append(btn); app.append(fab);
+      try{ if(localStorage.getItem(key) === '1') app.classList.add(cls); }catch(e){}
+      return function(){ fab.hidden = !(on && app.classList.contains(cls)); };
+    };
     let moved = [], on = false;
+    const syncR = side('R'), syncL = side('L');
     const move = function(node, to, before){ if(!node) return; moved.push([node, node.parentNode, node.nextSibling]); to.insertBefore(node, before || null); };
     function apply(){
       const want = window.innerWidth >= 700;
@@ -3162,10 +3227,10 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
         move($('#colors'), ink.querySelector('.inkc')); move($('#sizes'), ink.querySelector('.inks'));
         bar.insertBefore(hist, $('#updbtn').parentNode);
         ['#undo', '#redo', '#clear'].forEach(function(s){ move($(s), hist); });
-        move($('#docs'), bar, hist);
         setTimeout(paintDot, 50);
       }
-      setTimeout(function(){ fitBoard(); fitCanvas(); }, 40);
+      syncR(); syncL();
+      setTimeout(function(){ fitBoard(); fitCanvas(); fitBar(); }, 40);
     }
     window.addEventListener('resize', apply);
     apply();
