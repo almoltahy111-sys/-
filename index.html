@@ -786,6 +786,14 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 .vname{flex:1; min-width:0; font-size:14px}
 .vname.has{color:#2F9E44; font-weight:600}
 .vname.has::after{content:' ✓ بصوتك'; font-size:11px}
+
+.echobar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 70px); z-index:90; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; align-items:center; max-width:calc(100vw - 20px); padding:8px 12px; border-radius:14px; background:#0E6B73; color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.35); font-size:13px}
+.echobar select{font:inherit; padding:3px 6px; border-radius:8px}
+.echobar input{width:110px}
+.echobar small{width:100%; text-align:center; opacity:.85; font-size:11px}
+.app.rails .rail #echobtn:not([aria-pressed="true"]), .app.rails .rail #echobtn:not([aria-pressed="true"]) svg{color:#0B7285 !important}
+.app.rails .rail #echobtn:not([aria-pressed="true"]){background:#C5F6FA !important}
+.app.rails .rail .tbtn{height:38px !important; flex-basis:38px}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -915,6 +923,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
           <button class="tbtn wbtn apponly" type="button" data-w="sound" aria-pressed="false" hidden><i data-ic="volume"></i><span>مستوى الصوت</span></button>
           <div class="sep"></div>
           <button class="tbtn" type="button" id="gbtn"><i data-ic="trophy"></i><span>ألعاب</span></button>
+          <button class="tbtn" type="button" id="echobtn" aria-pressed="false"><i data-ic="echo"></i><span>صدى</span></button>
           <button class="tbtn" type="button" id="certbtn"><i data-ic="award"></i><span>شهادة</span></button>
         </div>
       </div>
@@ -951,7 +960,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '22';
+  const APP_VER = '23';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -1159,6 +1168,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    echo:'<path d="M2 10v4"/><path d="M6 6v12"/><path d="M10 3v18"/><path d="M14 8v8"/><path d="M18 5v14"/><path d="M22 10v4"/>',
     award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
     trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
     list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -1940,6 +1950,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   }).catch(function(){});
   if(window.speechSynthesis) speechSynthesis.getVoices();
   const arVoices = function(){ return window.speechSynthesis ? speechSynthesis.getVoices().filter(function(v){ return /^ar/i.test(v.lang); }) : []; };
+  /* النطق المشكول بالوقف على السكون */
+  const SAY_AS = {};
+  [['أحسنت','أَحْسَنْتْ'],['ممتاز','مُمْتَازْ'],['ما شاء الله','مَا شَاءَ اللَّهْ'],['بارك الله فيك','بَارَكَ اللَّهُ فِيكْ'],['جزاك الله خيرًا','جَزَاكَ اللَّهُ خَيْرَا'],['ركّز معايا!','رَكِّزْ مَعَايَا'],['إيه ده يا بطل؟','إِيهْ دَه يَا بَطَلْ'],['ذاكر يا شاطر','ذَاكِرْ يَا شَاطِرْ'],['نايم؟','نَايِمْ'],['أحسنت يا بطل','أَحْسَنْتَ يَا بَطَلْ'],['ممتاز يا شاطر','مُمْتَازْ يَا شَاطِرْ'],['ما شاء الله عليك','مَا شَاءَ اللَّهُ عَلَيْكْ'],['الله يفتح عليك','اللَّهُ يَفْتَحُ عَلَيْكْ'],['بطل الحلقة','بَطَلُ الحَلْقَهْ'],['نجم الحلقة','نَجْمُ الحَلْقَهْ'],['قارئ متقن','قَارِئٌ مُتْقِنْ'],['حافظ متميز','حَافِظٌ مُتَمَيِّزْ'],['صوتك جميل','صَوْتُكَ جَمِيلْ'],['ملك التجويد','مَلِكُ التَّجْوِيدْ'],['مجتهد جدًا','مُجْتَهِدٌ جِدَّا'],['فخور بيك','فَخُورْ بِيكْ'],['برافو عليك','بْرَافُو عَلِيكْ'],['مؤدب ومنظم','مُؤَدَّبْ ومُنَظَّمْ'],['حاول تاني يا بطل','حَاوِلْ تَانِي يَا بَطَلْ'],['ركّز يا شاطر','رَكِّزْ يَا شَاطِرْ'],['راجع حفظك','رَاجِعْ حِفْظَكْ'],['أحسنتِ يا بطلة','أَحْسَنْتِ يَا بَطَلَهْ'],['ممتازة يا شاطرة','مُمْتَازَهْ يَا شَاطْرَهْ'],['ما شاء الله عليكِ','مَا شَاءَ اللَّهُ عَلَيْكْ'],['بارك الله فيكِ','بَارَكَ اللَّهُ فِيكْ'],['الله يفتح عليكِ','اللَّهُ يَفْتَحُ عَلَيْكْ'],['بطلة الحلقة','بَطَلَةُ الحَلْقَهْ'],['نجمة الحلقة','نَجْمَةُ الحَلْقَهْ'],['قارئة متقنة','قَارِئَةٌ مُتْقِنَهْ'],['حافظة متميزة','حَافِظَةٌ مُتَمَيِّزَهْ'],['صوتكِ جميل','صَوْتُكِ جَمِيلْ'],['ملكة التجويد','مَلِكَةُ التَّجْوِيدْ'],['مجتهدة جدًا','مُجْتَهِدَةٌ جِدَّا'],['فخور بيكي','فَخُورْ بِيكِي'],['برافو عليكي','بْرَافُو عَلِيكِي'],['مؤدبة ومنظمة','مُؤَدَّبَهْ ومُنَظَّمَهْ'],['حاولي تاني يا بطلة','حَاوِلِي تَانِي يَا بَطَلَهْ'],['ركّزي يا شاطرة','رَكِّزِي يَا شَاطْرَهْ'],['راجعي حفظك','رَاجِعِي حِفْظِكْ']].forEach(function(p){ SAY_AS[sayKey(p[0])] = p[1]; });
   function stopSay(){ if(sayAudio){ sayAudio.pause(); sayAudio = null; } if(window.speechSynthesis) speechSynthesis.cancel(); }
   function sayText(text){
     const t = sayKey(text);
@@ -1948,11 +1961,11 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     if(myVoice[t]){ sayAudio = new Audio(myVoice[t]); const r = sayAudio.play(); if(r && r.catch) r.catch(function(){}); return; }
     if(!window.speechSynthesis){ status('سجّل صوتك للملصقات من قايمة «ملصقات»'); return; }
     try{
-      const u = new SpeechSynthesisUtterance(t), ar = arVoices();
+      const u = new SpeechSynthesisUtterance(SAY_AS[t] || t), ar = arVoices();
       const v = ar.filter(function(v){ return v.name === sayVoice; })[0] || ar.filter(function(v){ return /EG/i.test(v.lang); })[0] || ar[0];
       if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'ar-SA';
       if(speechSynthesis.getVoices().length && !ar.length && !sayWarned){ sayWarned = true; status('مفيش صوت عربي على الجهاز: سجّل صوتك من قايمة «ملصقات»'); }
-      u.rate = .9; u.pitch = 1.1;
+      u.rate = .85; u.pitch = .8;
       speechSynthesis.speak(u);
     }catch(_){}
   }
@@ -3226,9 +3239,9 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     const toolsBtn = h('button', {class:'tbtn accent', id:'toolsbtn', type:'button', 'aria-pressed':'false', 'aria-controls':'toolpanel'}, svg('layout'), h('span', null, 'الأدوات'));
     filesBtn.onclick = function(){ panel.hidden = true; openPop('files', filesBtn); };
     toolsBtn.onclick = function(){ closePop(); panel.hidden = !panel.hidden; toolsBtn.setAttribute('aria-pressed', String(!panel.hidden)); };
-    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn', 'certbtn'].indexOf(b.id) < 0; });
+    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn', 'certbtn', 'echobtn'].indexOf(b.id) < 0; });
     rest.forEach(function(b){ b.remove(); });
-    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), $('#certbtn'), toolsBtn));
+    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), $('#echobtn'), $('#certbtn'), toolsBtn));
     document.addEventListener('pointerdown', function(e){
       if(panel.hidden) return;
       if(panel.contains(e.target) || e.target.closest('#toolsbtn')) return;
@@ -3317,6 +3330,37 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   $('#focusfab').onclick = function(){ setFocus(false); };
   try{ if(localStorage.getItem('yahya-nodock') === '1') setDock(true); }catch(e){}
 
+
+  /* ---------- صدى مباشر من غير تسجيل ---------- */
+  (function(){
+    let live = null, busy = false;
+    const btn = $('#echobtn');
+    function off(){
+      if(!live) return;
+      live.stream.getTracks().forEach(function(t){ t.stop(); });
+      try{ live.ac.close(); }catch(e){}
+      live.bar.remove(); live = null; btn.setAttribute('aria-pressed', 'false');
+    }
+    async function on(){
+      let stream = null;
+      try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:false}}); }
+      catch(e){ status('اسمح للسبورة باستخدام الميكروفون'); return; }
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext, ac = new AC({latencyHint:'interactive'}), fx = makeFx(ac);
+        ac.createMediaStreamSource(stream).connect(fx.input); fx.out.connect(ac.destination);
+        if(ac.state === 'suspended') ac.resume();
+        const mode = h('select', {'aria-label':'نوع الصدى'}, h('option', {value:'echo'}, 'صدى'), h('option', {value:'hall'}, 'قاعة (مسجد)'), h('option', {value:'both'}, 'صدى + قاعة'));
+        mode.value = 'both';
+        const amt = h('input', {type:'range', min:'0.1', max:'1', step:'0.05', value:'0.5', 'aria-label':'قوة الصدى'});
+        const apply = function(){ fx.set(mode.value, parseFloat(amt.value)); };
+        mode.onchange = apply; amt.oninput = apply; apply();
+        const bar = h('div', {class:'echobar'}, h('b', null, '🎤 الصدى شغال'), mode, amt, h('button', {type:'button', class:'btn sm', onclick:off}, 'إيقاف'), h('small', null, 'استخدم سماعة عشان ميحصلش صفير'));
+        $('#app').append(bar);
+        live = {ac:ac, stream:stream, bar:bar}; btn.setAttribute('aria-pressed', 'true');
+      }catch(e){ stream.getTracks().forEach(function(t){ t.stop(); }); status('تعذّر تشغيل الصدى'); }
+    }
+    btn.onclick = async function(){ if(busy) return; busy = true; if(live) off(); else await on(); busy = false; };
+  })();
 
   /* ---------- شهادة التقدير ---------- */
   (function(){
@@ -3615,7 +3659,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
         const t = function(s){ return document.querySelector(s); };
         ['#msel', '#mdraw', '[data-tool="pen"]', '[data-tool="hl"]', '[data-tool="brush"]', '[data-tool="erase"]', '#shapebtn', '#stkbtn', '#addtext'].forEach(function(s){ move(t(s), railR); });
         railR.append(inkBtn);
-        ['#filesbtn', '#bgbtn', '#tplbtn', '#tjbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#capbtn', '#gbtn', '#certbtn', '#toolsbtn'].forEach(function(s){ move(t(s), railL); });
+        ['#filesbtn', '#bgbtn', '#tplbtn', '#tjbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#capbtn', '#gbtn', '#echobtn', '#certbtn', '#toolsbtn'].forEach(function(s){ move(t(s), railL); });
         move($('#colors'), ink.querySelector('.inkc')); move($('#sizes'), ink.querySelector('.inks'));
         bar.insertBefore(hist, $('#updbtn').parentNode);
         ['#undo', '#redo', '#clear'].forEach(function(s){ move($(s), hist); });
