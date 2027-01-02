@@ -811,6 +811,17 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 .app.rails .rail #msbtn:not([aria-pressed="true"]), .app.rails .rail #msbtn:not([aria-pressed="true"]) svg{color:#1B6B34 !important}
 .app.rails .rail #msbtn:not([aria-pressed="true"]){background:#D3F9D8 !important}
 .app.rails .rail .tbtn{height:36px !important; flex-basis:36px}
+
+.wheelwrap{display:flex; justify-content:center}
+.wheelcv{position:static !important; inset:auto !important; width:min(100%, 52vh, 380px) !important; height:auto !important; aspect-ratio:1; touch-action:auto; cursor:default}
+.pzg{display:grid; gap:2px; width:min(100%, 56vh, 420px); margin:0 auto 8px}
+.pzg.done{gap:0}
+.pzc{aspect-ratio:1; border:0; padding:0; background-repeat:no-repeat; cursor:pointer; border-radius:3px}
+.pzc.sel{outline:4px solid #F08C00; outline-offset:-4px}
+#games .mpanel{max-height:92vh; overflow-y:auto}
+#gbody .qq{font-family:"Amiri Quran","Amiri",serif; font-size:21px; line-height:2.1}
+#gbody .opts.one{display:grid; grid-template-columns:1fr; gap:6px}
+#gbody .btn.go{background:#2F9E44; color:#fff; border-color:transparent}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -978,7 +989,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '24';
+  const APP_VER = '25';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -4038,8 +4049,8 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
   }};
 
   /* ---------- games ---------- */
-  const GAMES = [['quiz','اختبار سريع'], ['pairs','لعبة الذاكرة'], ['order','رتّب الكلمات'], ['xo','إكس أو']];
-  let game = 'quiz';
+  const GAMES = [['wheel','🎡 العجلة'], ['puzzle','🧩 بازل'], ['next','الآية التالية'], ['quiz','اختبار سريع'], ['pairs','لعبة الذاكرة'], ['order','رتّب الكلمات'], ['xo','إكس أو']];
+  let game = 'wheel';
   const gbody = $('#gbody');
   function editor(key, hint, after, packs){
     const ta = h('textarea', {rows:6, 'aria-label':'تعديل المحتوى'});
@@ -4221,10 +4232,157 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       h('p', {class:'muted'}, 'X: ' + xo.sc.X + '  ·  O: ' + xo.sc.O + '  ·  تعادل: ' + xo.sc.d),
       h('div', {class:'grp'}, h('button', {class:'btn', type:'button', onclick:again}, 'جولة جديدة')));
   }
+  /* ---------- عجلة الاختيار ---------- */
+  const WCOL = ['#E03131', '#F08C00', '#2F9E44', '#1971C2', '#9C36B5', '#0C8599', '#E8590C', '#C2255C'];
+  const PK_WHEEL = [
+    ['أسماء الطلاب', null],
+    ['سور جزء عم القصيرة', 'الضحى\nالشرح\nالتين\nالقدر\nالعصر\nالفيل\nقريش\nالكوثر\nالإخلاص\nالفلق\nالناس'],
+    ['أحكام التجويد', 'الإظهار\nالإدغام\nالإقلاب\nالإخفاء\nالقلقلة\nالغنة\nالمد الطبيعي\nالمد المتصل'],
+    ['تحديات', 'اقرأ من حفظك\nاذكر حكمًا\nمعنى كلمة\nالآية اللي بعدها\nنقطة هدية 🎁\nاختار زميلك']
+  ];
+  let wh = null;
+  const stuNames = function(){ return ((STU && STU.list) || []).map(function(x){ return x.n; }).filter(Boolean).join('\n'); };
+  function gWheel(box){
+    if(G.wheel === undefined) G.wheel = stuNames() || 'أحمد\nمحمد\nعمر\nفاطمة\nمريم\nيوسف';
+    const all = G.wheel.split('\n').map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 30);
+    if(!wh || wh.key !== G.wheel) wh = {key:G.wheel, items:all.slice(), rot:0, win:'', busy:false};
+    const w = wh, cv_ = h('canvas', {class:'wheelcv', width:'600', height:'600', 'aria-label':'عجلة الاختيار'});
+    const out = h('div', {class:'big ok', 'aria-live':'polite'}, w.win);
+    const paintW = function(){
+      const c = cv_.getContext('2d'), n = w.items.length, A = Math.PI * 2 / (n || 1);
+      c.clearRect(0, 0, 600, 600);
+      for(let i = 0; i < n; i++){
+        const a = w.rot + i * A;
+        c.beginPath(); c.moveTo(300, 300); c.arc(300, 300, 280, a, a + A); c.closePath();
+        c.fillStyle = WCOL[(i + (n % WCOL.length === 1 && i === n - 1 ? 3 : 0)) % WCOL.length]; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
+        c.save(); c.translate(300, 300); c.rotate(a + A / 2); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+        c.font = '700 ' + Math.max(15, Math.min(30, 520 / n + 6)) + 'px "Readex Pro",system-ui,sans-serif';
+        c.fillText(w.items[i], 172, 0, 190); c.restore();
+      }
+      c.beginPath(); c.arc(300, 300, 44, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#C9A227'; c.stroke();
+      c.beginPath(); c.moveTo(300, 66); c.lineTo(272, 6); c.lineTo(328, 6); c.closePath(); c.fillStyle = '#212529'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
+    };
+    const spin = function(){
+      if(w.busy || w.items.length < 2) return;
+      w.busy = true; w.win = ''; out.textContent = '';
+      const n = w.items.length, A = Math.PI * 2 / n, pick = Math.floor(Math.random() * n);
+      const start = w.rot, top = -Math.PI / 2, want = top - (pick + 0.15 + Math.random() * 0.7) * A;
+      const turn = Math.PI * 2, delta = (((want - start) % turn) + turn) % turn + turn * 5, t0 = performance.now(), dur = 4200;
+      const tick = function(now){
+        const k = Math.min(1, (now - t0) / dur);
+        w.rot = start + delta * (1 - Math.pow(1 - k, 3)); paintW();
+        if(k < 1){ requestAnimationFrame(tick); return; }
+        w.busy = false; w.win = '🎉 ' + w.items[pick]; w.last = pick; out.textContent = w.win;
+      };
+      requestAnimationFrame(tick);
+    };
+    const packs = PK_WHEEL.map(function(p){ return [p[0], p[1] === null ? (stuNames() || G.wheel) : p[1]]; });
+    box.append(h('div', {class:'wheelwrap'}, cv_), out,
+      h('div', {class:'grp'},
+        h('button', {class:'btn go', type:'button', onclick:spin}, '🎡 لف العجلة'),
+        h('button', {class:'btn', type:'button', onclick:function(){ if(w.busy || w.last === undefined || w.items.length < 3) return; w.items.splice(w.last, 1); w.last = undefined; w.win = ''; out.textContent = ''; paintW(); }}, 'شيل اللي طلع'),
+        h('button', {class:'btn', type:'button', onclick:function(){ wh = null; renderGame(); }}, 'رجّع الكل')),
+      editor('wheel', 'اكتب كل اسم أو اختيار في سطر (لحد ٣٠). «أسماء الطلاب» بتجيب الأسماء من ملف الطلاب.', function(){ wh = null; renderGame(); }, packs));
+    paintW();
+  }
+  /* ---------- بازل الصور ---------- */
+  let pz = null;
+  function pzScene(kind){
+    const c = document.createElement('canvas'); c.width = c.height = 600; const x = c.getContext('2d');
+    const r = function(col, a, b, w, h_){ x.fillStyle = col; x.fillRect(a, b, w, h_); };
+    const o = function(col, a, b, rad){ x.fillStyle = col; x.beginPath(); x.arc(a, b, rad, 0, Math.PI * 2); x.fill(); };
+    const tri = function(col, p){ x.fillStyle = col; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[2], p[3]); x.lineTo(p[4], p[5]); x.closePath(); x.fill(); };
+    if(kind === 'garden'){
+      r('#A5D8FF', 0, 0, 600, 600); o('#FFD43B', 100, 100, 62);
+      [[330, 110], [380, 95], [430, 115], [210, 190], [250, 180]].forEach(function(p){ o('#fff', p[0], p[1], 40); });
+      o('#69DB7C', 140, 640, 280); o('#40C057', 480, 660, 300);
+      r('#8B5A2B', 440, 260, 36, 150); [[458, 230, 80], [400, 270, 52], [520, 270, 56]].forEach(function(p){ o('#2B8A3E', p[0], p[1], p[2]); });
+      [[425, 235], [480, 200], [505, 265], [400, 285]].forEach(function(p){ o('#E03131', p[0], p[1], 13); });
+      ['#F06595', '#FCC419', '#7950F2', '#FF6B6B', '#fff'].forEach(function(col, i){ const a = 60 + i * 95, b = 480 + (i % 2) * 55; r('#2B8A3E', a - 3, b, 6, 60); for(let k = 0; k < 6; k++) o(col, a + Math.cos(k * 1.047) * 20, b + Math.sin(k * 1.047) * 20, 15); o('#F59F00', a, b, 12); });
+    }else{
+      const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#0B1D51'); g.addColorStop(1, '#F08C5A'); x.fillStyle = g; x.fillRect(0, 0, 600, 600);
+      o('#FFE8A3', 480, 100, 56); o('#16265C', 504, 86, 50);
+      [[60, 70], [150, 140], [250, 60], [370, 130], [560, 220], [40, 220], [320, 30]].forEach(function(p){ o('#fff', p[0], p[1], 5); });
+      r('#0E6B73', 150, 360, 300, 180); o('#C9A227', 300, 360, 100); r('#0E6B73', 150, 360, 300, 40); tri('#C9A227', [292, 268, 308, 268, 300, 215]);
+      [70, 482].forEach(function(a){ r('#E9ECEF', a, 220, 48, 320); r('#C92A2A', a - 10, 300, 68, 18); tri('#C9A227', [a - 4, 220, a + 52, 220, a + 24, 140]); });
+      [190, 276, 362].forEach(function(a){ r('#FFD43B', a, 440, 48, 70); o('#FFD43B', a + 24, 440, 24); });
+      r('#2B3A1F', 0, 540, 600, 60); [40, 560].forEach(function(a){ o('#2B8A3E', a, 525, 46); });
+    }
+    return c.toDataURL('image/jpeg', .9);
+  }
+  function pzNew(src, n){
+    const order = []; for(let i = 0; i < n * n; i++) order.push(i);
+    let m; do{ m = shuffle(order.slice()); }while(m.every(function(v, i){ return v === i; }));
+    pz = {src:src, n:n, order:m, sel:-1, moves:0};
+  }
+  function gPuzzle(box){
+    if(!pz) pzNew(pzScene('mosque'), 3);
+    const done = pz.order.every(function(v, i){ return v === i; }), n = pz.n;
+    const file = h('input', {type:'file', accept:'image/*', hidden:true});
+    file.addEventListener('change', function(){
+      const f = file.files && file.files[0]; if(!f) return;
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = function(){
+        const c = document.createElement('canvas'); c.width = c.height = 600; const s = Math.min(im.naturalWidth, im.naturalHeight);
+        c.getContext('2d').drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, 600, 600);
+        URL.revokeObjectURL(url); pzNew(c.toDataURL('image/jpeg', .9), pz.n); renderGame();
+      };
+      im.onerror = function(){ status('تعذر فتح الصورة'); };
+      im.src = url;
+    });
+    const grid = h('div', {class:'pzg' + (done ? ' done' : ''), style:'grid-template-columns:repeat(' + n + ',1fr)', dir:'ltr'}, pz.order.map(function(v, i){
+      return h('button', {type:'button', class:'pzc' + (pz.sel === i ? ' sel' : ''), 'aria-label':'قطعة ' + (i + 1),
+        style:'background-image:url(' + pz.src + '); background-size:' + (n * 100) + '%; background-position:' + ((v % n) * 100 / (n - 1)) + '% ' + (Math.floor(v / n) * 100 / (n - 1)) + '%',
+        onclick:function(){
+          if(done) return;
+          if(pz.sel < 0) pz.sel = i;
+          else if(pz.sel === i) pz.sel = -1;
+          else { const t = pz.order[i]; pz.order[i] = pz.order[pz.sel]; pz.order[pz.sel] = t; pz.sel = -1; pz.moves++; }
+          renderGame();
+        }});
+    }));
+    box.append(
+      h('p', {class:'muted'}, done ? 'أحسنت! ركّبت الصورة في ' + pz.moves + ' نقلة 🎉' : 'المس قطعتين عشان يتبدلوا. النقلات: ' + pz.moves), grid,
+      h('div', {class:'grp'}, [2, 3, 4, 5].map(function(k){ return h('button', {class:'btn sm', type:'button', 'aria-pressed':String(n === k), onclick:function(){ pzNew(pz.src, k); renderGame(); }}, (k * k) + ' قطعة'); })),
+      h('div', {class:'grp'}, file,
+        h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pzScene('mosque'), n); renderGame(); }}, '🕌 مسجد'),
+        h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pzScene('garden'), n); renderGame(); }}, '🌳 حديقة'),
+        h('button', {class:'btn sm', type:'button', onclick:function(){ file.click(); }}, '🖼️ صورة من جهازي'),
+        h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pz.src, n); renderGame(); }}, 'خلط من جديد')));
+  }
+  /* ---------- إيه الآية اللي بعدها؟ (من نص المصحف) ---------- */
+  let nx = null;
+  function nxNew(si){
+    const l = QD.u[si], i = Math.floor(Math.random() * (l.length - 1)), right = l[i + 1];
+    const others = shuffle(l.filter(function(t, k){ return k !== i + 1 && k !== i && t !== right; }));
+    const opts = shuffle([right].concat(others.slice(0, 2)));
+    nx = {si:si, i:i, right:right, opts:opts, ans:null, score:nx ? nx.score : 0, n:nx ? nx.n : 0};
+  }
+  function gNext(box){
+    if(!QD){
+      box.append(h('p', {class:'muted'}, 'جاري تحميل المصحف…'));
+      qLoad().then(function(){ if(game === 'next') renderGame(); }, function(){ box.textContent = 'تعذر تحميل المصحف. افتح النت وجرب تاني.'; });
+      return;
+    }
+    if(!nx) nxNew(92);
+    const sel = h('select', {'aria-label':'السورة'}, QD.names.map(function(name, i){ return QD.u[i].length >= 4 ? h('option', {value:String(i)}, name) : null; }));
+    sel.value = String(nx.si);
+    sel.addEventListener('change', function(){ nx = null; nxNew(+sel.value); renderGame(); });
+    box.append(
+      h('div', {class:'grp'}, 'سورة', sel, h('span', {class:'muted'}, 'النقاط: ' + nx.score + ' من ' + nx.n)),
+      h('p', {class:'muted'}, 'إيه الآية اللي بعد دي؟'),
+      h('div', {class:'q qq'}, QD.u[nx.si][nx.i]),
+      h('div', {class:'opts one'}, nx.opts.map(function(o){
+        let cls = 'opt qq';
+        if(nx.ans !== null){ if(o === nx.right) cls += ' ok'; else if(o === nx.ans) cls += ' bad'; }
+        return h('button', {class:cls, type:'button', onclick:function(){ if(nx.ans !== null) return; nx.ans = o; nx.n++; if(o === nx.right) nx.score++; renderGame(); }}, o);
+      })),
+      h('div', {class:'grp'}, h('button', {class:'btn', type:'button', onclick:function(){ nxNew(nx.si); renderGame(); }}, 'سؤال جديد')));
+  }
   function renderGame(){
     gbody.innerHTML = '';
     document.querySelectorAll('#gtabs .btn').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.g === game)); });
-    ({quiz:gQuiz, pairs:gPairs, order:gOrder, xo:gXO})[game](gbody);
+    ({wheel:gWheel, puzzle:gPuzzle, next:gNext, quiz:gQuiz, pairs:gPairs, order:gOrder, xo:gXO})[game](gbody);
   }
   GAMES.forEach(function(g){
     $('#gtabs').append(h('button', {class:'btn', type:'button', 'data-g':g[0], 'aria-pressed':'false', onclick:function(){ game = g[0]; renderGame(); }}, g[1]));
