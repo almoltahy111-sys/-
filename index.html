@@ -923,6 +923,33 @@ body.student #games{z-index:500}
 .tb:hover .wgrip, .tb:focus-within .wgrip{opacity:1; pointer-events:auto}
 .pgn, #num{direction:ltr; unicode-bidi:isolate}
 .wg{transform-origin:0 0}
+
+/* ===== v28: everything at the bottom ===== */
+#bdock{display:none}
+.app.rails{grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) auto !important}
+.app.rails #workarea{grid-column:1 !important; grid-row:1 !important}
+.app.rails #bdock{display:flex; flex-direction:column; gap:1px; grid-column:1; grid-row:2; background:#0A2D33; padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px)); min-width:0; z-index:35}
+.app.rails.nobar #bdock{display:none !important}
+.app.rails #bdock .rail{display:flex !important; flex-direction:row !important; flex-wrap:nowrap; align-items:center; justify-content:center; grid-column:auto !important; grid-row:auto !important; background:transparent !important; padding:0 !important; gap:1px !important; overflow:hidden; min-width:0}
+.app.rails #bdock .rail .tbtn, .app.rails #bdock .rail #msel{flex:1 1 0 !important; width:auto !important; max-width:66px; min-width:0 !important; height:36px !important; margin:0 !important; padding:1px 0 !important; overflow:hidden}
+.app.rails #bdock .rail .tbtn span:not(.inkdot){font-size:8.5px !important; white-space:nowrap}
+.app.rails #bdock .rail .railx{flex:0 0 22px !important; width:22px; height:36px; margin:0}
+.app.rails #bdock .pill{position:static; transform:none; box-shadow:none; max-width:none; flex:0 0 auto; margin-inline-start:6px; background:rgba(255,255,255,.1); padding:1px 4px}
+.app.rails #bdock .util{display:flex; flex:0 0 auto; width:auto; gap:2px; margin:0 0 0 0 !important; margin-inline-start:6px !important}
+.app.rails #bdock .util .hbtn{width:34px; height:34px !important; min-height:34px !important}
+.railfab{top:auto; transform:translateX(-50%); left:50%; right:auto; bottom:calc(env(safe-area-inset-bottom,0px)); width:auto; height:26px; padding:0 18px; border-radius:12px 12px 0 0; font-size:12px}
+.app.rails .pop, .app.rails .pop[data-side="l"], .app.rails .toolpanel{top:auto !important; bottom:80px !important; left:0 !important; right:0 !important; margin-inline:auto !important; width:min(380px, calc(100vw - 16px)) !important; max-height:calc(100vh - 92px) !important}
+.app.rails #inkpop{right:auto; left:50%; transform:translateX(-50%); bottom:80px}
+.app.rails .echobar{bottom:82px}
+#camlayer .campro{display:grid; gap:4px; padding:5px; max-width:100%; box-sizing:border-box}
+#camlayer .campro[hidden]{display:none}
+.camfx{display:flex; flex-wrap:wrap; gap:3px; justify-content:center}
+.camfx .btn{min-height:26px !important; padding:0 7px !important; font-size:11px}
+.camfx .btn[aria-pressed="true"]{background:#0E6B73; color:#fff}
+.campro label{display:flex; align-items:center; gap:6px; font-size:12px}
+.campro input, .campro select{flex:1; min-width:0; font:inherit}
+.camres{text-align:center; color:var(--muted); font-size:10.5px}
+#camlayer .campro{max-height:46vh; overflow-y:auto}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1094,7 +1121,7 @@ body.student #games{z-index:500}
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '27';
+  const APP_VER = '28';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -2787,12 +2814,20 @@ body.student #games{z-index:500}
       const v = h('video', {class:'camv', autoplay:true, playsinline:true, muted:true});
       v.muted = true;
       let stream = null, facing = 'user', mir = true;
+      const QUAL = {sd:['عادية', 640, 480], hd:['عالية HD', 1280, 720], fhd:['عالية جدًا Full HD', 1920, 1080], max:['أقصى جودة', 3840, 2160]};
+      const FILTERS = [['طبيعي', ''], ['تفتيح', 'brightness(1.18) saturate(1.08)'], ['وضوح', 'contrast(1.18) saturate(1.15)'], ['دافي', 'sepia(.22) saturate(1.35) brightness(1.04)'],
+        ['بارد', 'hue-rotate(8deg) saturate(1.1) brightness(1.03)'], ['ناعم', 'brightness(1.1) contrast(.92) saturate(1.05) blur(.6px)'], ['سينمائي', 'contrast(1.25) saturate(.8) brightness(.96) sepia(.12)'], ['أبيض وأسود', 'grayscale(1) contrast(1.1)']];
+      if(!QUAL[wd.d.q]) wd.d.q = 'fhd';
+      const res = h('small', {class:'camres'});
+      const setFx = function(){ const f = FILTERS[wd.d.f || 0] || FILTERS[0], l = wd.d.l || 100; v.style.filter = (f[1] + (l !== 100 ? ' brightness(' + (l / 100) + ')' : '')).trim() || 'none'; };
+      const showRes = function(){ res.textContent = v.videoWidth ? 'الدقة الحالية: ' + v.videoWidth + ' × ' + v.videoHeight : ''; };
+      v.addEventListener('loadedmetadata', showRes); v.addEventListener('resize', showRes);
       const setMir = function(){ v.style.transform = mir ? 'scaleX(-1)' : 'none'; };
       const start = async function(){
         if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ status('الكاميرا غير متاحة هنا. افتح الملف من جهازك مباشرة.', 9000); return; }
         stop();
         try{
-          try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:1280}, height:{ideal:720}}, audio:false}); }
+          try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:QUAL[wd.d.q][1]}, height:{ideal:QUAL[wd.d.q][2]}}, audio:false}); }
           catch(e1){ if(e1 && e1.name === 'NotAllowedError') throw e1; stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false}); }
           msg.hidden = true;
           v.srcObject = stream; mir = facing === 'user'; setMir();
@@ -2828,14 +2863,30 @@ body.student #games{z-index:500}
         clampWidget(wd);
       }, function(){ if(moved) save(); else box.classList.toggle('showctl'); });
       const msg = h('p', {class:'wsm', hidden:true});
-      body.append(v, msg, h('div', {class:'grp camctl'},
+      const qsel = h('select', {'aria-label':'جودة الكاميرا'}, Object.keys(QUAL).map(function(k){ return h('option', {value:k}, QUAL[k][0]); }));
+      qsel.value = wd.d.q; qsel.onchange = function(){ wd.d.q = qsel.value; save(); start(); };
+      const chips = h('div', {class:'camfx'});
+      const paintChips = function(){ [].forEach.call(chips.children, function(c, i){ c.setAttribute('aria-pressed', String(i === (wd.d.f || 0))); }); };
+      FILTERS.forEach(function(f, i){ chips.append(h('button', {type:'button', class:'btn sm', onclick:function(){ wd.d.f = i; setFx(); paintChips(); save(); }}, f[0])); });
+      const light = h('input', {type:'range', min:'60', max:'160', step:'5', value:String(wd.d.l || 100), 'aria-label':'الإضاءة'});
+      light.oninput = function(){ wd.d.l = +light.value; setFx(); save(); };
+      setFx(); paintChips();
+      const pro = h('div', {class:'campro'}, chips, h('label', null, '☀️ الإضاءة', light), h('label', null, '🎞️ الجودة', qsel), res);
+      pro.hidden = true;
+      head.insertBefore(h('button', {class:'wgsz', type:'button', 'aria-label':'فلاتر وجودة', title:'فلاتر وجودة', onclick:function(){ pro.hidden = !pro.hidden; setTimeout(function(){
+        /* الكاميرا ترتفع لو القايمة هتدخل تحت شريط الأدوات */
+        const r = box.getBoundingClientRect(), st2 = stage.getBoundingClientRect(), ap = $('#app').getBoundingClientRect();
+        if(r.bottom > st2.bottom){ wd.y = Math.max(0, wd.y - (r.bottom - st2.bottom) / ap.height * 100); box.style.top = wd.y + '%'; save(); }
+        clampWidget(wd);
+      }, 30); }}, '🎨'), head.lastChild);
+      body.append(v, msg, pro, h('div', {class:'grp camctl'},
         h('button', {class:'btn sm', type:'button', onclick:function(){ start(); }}, 'إعادة المحاولة'),
         h('button', {class:'btn sm', type:'button', onclick:function(){ facing = facing === 'user' ? 'environment' : 'user'; start(); }}, 'تبديل'),
         h('button', {class:'btn sm', type:'button', onclick:function(){ mir = !mir; setMir(); }}, 'عكس'),
         h('button', {class:'btn sm', type:'button', onclick:async function(){
           if(!stream || !v.videoWidth) return;
           const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-          c.getContext('2d').drawImage(v, 0, 0);
+          const cg = c.getContext('2d'); if('filter' in cg) cg.filter = v.style.filter || 'none'; cg.drawImage(v, 0, 0);
           try{
             const blob = await toBlob(c, 'image/jpeg', 0.88);
             const idx = addBgPage(blob, c.width, c.height, 'لقطات الكاميرا', 'لقطة ' + new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}));
@@ -4170,26 +4221,22 @@ body.student #games{z-index:500}
     const ink = h('div', {id:'inkpop', hidden:true, role:'dialog', 'aria-label':'اللون والسمك'}, h('div', {class:'gl'}, 'اللون'), h('div', {class:'inkc'}), h('div', {class:'gl'}, 'السمك'), h('div', {class:'inks'}));
     const dot = h('span', {class:'inkdot', 'aria-hidden':'true'});
     const inkBtn = h('button', {class:'tbtn', type:'button', id:'inkbtn', 'aria-haspopup':'true'}, dot, h('span', null, 'اللون'));
-    app.insertBefore(railR, work); app.insertBefore(railL, $('#dockwrap')); app.append(ink);
+    const bdock = h('div', {id:'bdock'}, railR, railL);
+    app.insertBefore(bdock, $('#dockwrap')); app.append(ink);
     const paintDot = function(){ const sw = document.querySelector('#colors [aria-pressed="true"]'); if(sw){ const c = getComputedStyle(sw); dot.style.background = c.backgroundImage !== 'none' ? c.backgroundImage : c.backgroundColor; } };
     inkBtn.onclick = function(){ closePop(); ink.hidden = !ink.hidden; };
     ink.addEventListener('click', function(){ setTimeout(paintDot, 0); });
     document.addEventListener('pointerdown', function(e){ if(!ink.hidden && !ink.contains(e.target) && !e.target.closest('#inkbtn')) ink.hidden = true; });
-    const side = function(k){
-      const R = k === 'R', key = 'yahya-hide' + k, cls = 'no' + k;
-      const set = function(v){
-        app.classList.toggle(cls, v); fab.hidden = !v || !on; closePop(); ink.hidden = true;
-        try{ localStorage.setItem(key, v ? '1' : '0'); }catch(e){}
-        setTimeout(function(){ fitBoard(); fitCanvas(); }, 40);
-      };
-      const btn = h('button', {type:'button', class:'railx', 'aria-label':'إخفاء الأيقونات', title:'إخفاء الأيقونات', onclick:function(){ set(true); }}, R ? '❯' : '❮');
-      const fab = h('button', {type:'button', class:'railfab ' + (R ? 'r' : 'l'), hidden:true, 'aria-label':'إظهار الأيقونات', title:'إظهار الأيقونات', onclick:function(){ set(false); }}, R ? '❮' : '❯');
-      (R ? railR : railL).append(btn); app.append(fab);
-      try{ if(localStorage.getItem(key) === '1') app.classList.add(cls); }catch(e){}
-      return function(){ fab.hidden = !(on && app.classList.contains(cls)); };
+    const barSet = function(v){
+      app.classList.toggle('nobar', v); barFab.hidden = !v || !on; closePop(); ink.hidden = true;
+      try{ localStorage.setItem('yahya-nobar', v ? '1' : '0'); }catch(e){}
+      setTimeout(function(){ fitBoard(); fitCanvas(); }, 40);
     };
+    const barBtn = h('button', {type:'button', class:'railx', 'aria-label':'إخفاء الأيقونات', title:'إخفاء الأيقونات', onclick:function(){ barSet(true); }}, '▾');
+    const barFab = h('button', {type:'button', class:'railfab', hidden:true, onclick:function(){ barSet(false); }}, '▴ الأدوات');
+    railR.append(barBtn); app.append(barFab);
+    try{ if(localStorage.getItem('yahya-nobar') === '1') app.classList.add('nobar'); }catch(e){}
     let moved = [], on = false;
-    const syncR = side('R'), syncL = side('L');
     const util = h('div', {class:'util'}), pill = h('div', {class:'pill', role:'group', 'aria-label':'الصفحات والتكبير'});
     const move = function(node, to, before){ if(!node) return; moved.push([node, node.parentNode, node.nextSibling]); to.insertBefore(node, before || null); };
     function apply(){
@@ -4209,12 +4256,12 @@ body.student #games{z-index:500}
         move($('#colors'), ink.querySelector('.inkc')); move($('#sizes'), ink.querySelector('.inks'));
         railL.append(util);
         ['#srchbtn', '#savebtn', '#updbtn', '#full'].forEach(function(s){ move($(s), util); });
-        app.append(pill);
+        railR.append(pill);
         move($('#pgbtn'), pill); move($('#docs'), pill);
         ['#zout', '#zfit', '#zin'].forEach(function(s){ move($(s), pill); });
         setTimeout(paintDot, 50);
       }
-      syncR(); syncL();
+      barFab.hidden = !(on && app.classList.contains('nobar'));
       setTimeout(function(){ fitBoard(); fitCanvas(); fitBar(); }, 40);
     }
     window.addEventListener('resize', apply);
@@ -5035,8 +5082,10 @@ body.student #games{z-index:500}
     const tag = el.tagName.toLowerCase();
     if(tag === 'video'){
       if(el.videoWidth && el.readyState >= 2){
+        if('filter' in g) g.filter = el.style.filter || 'none';
         if(el.style.transform.indexOf('-1') >= 0){ g.translate(x + r.width, y); g.scale(-1, 1); g.drawImage(el, 0, 0, r.width, r.height); }
         else g.drawImage(el, x, y, r.width, r.height);
+        if('filter' in g) g.filter = 'none';
       }
     }else if(tag === 'img' || tag === 'canvas'){
       if(tag === 'canvas' || (el.complete && el.naturalWidth)) g.drawImage(el, x, y, r.width, r.height);
