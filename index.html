@@ -832,6 +832,97 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 .joinbox input{font:inherit; font-size:16px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--fg)}
 body.student .modal#games{background:#0E3B40}
 body.student #games{z-index:500}
+
+/* ===== v27: fonts, edge-to-edge board, dark rails, corner handles ===== */
+@font-face{font-family:"Amiri Quran"; src:url(fonts/AmiriQuran-Regular.ttf); font-display:swap}
+@font-face{font-family:"Aref Ruqaa"; font-weight:700; src:url(fonts/ArefRuqaa-Bold.ttf); font-display:swap}
+@font-face{font-family:"Gulzar"; src:url(fonts/Gulzar-Regular.ttf); font-display:swap}
+@font-face{font-family:"Rakkas"; src:url(fonts/Rakkas-Regular.ttf); font-display:swap}
+.app{gap:0 !important; padding:0 !important}
+.brandbar{border-radius:0 !important}
+.board,.stage{border-radius:0 !important}
+.app.rails{grid-template-rows:minmax(0,1fr) !important}
+.app.rails .brandbar{display:none !important}
+.app.rails #railR, .app.rails #workarea, .app.rails #railL{grid-row:1}
+.app.rails .rail{background:linear-gradient(180deg,#10434B,#0A2D33) !important; border-radius:0 !important; box-shadow:none !important; padding:2px !important; gap:2px !important; justify-content:safe center}
+.app.rails .rail .tbtn{width:46px !important; height:36px !important; flex:0 0 36px !important; border-radius:9px !important; background:transparent !important; border:0 !important; box-shadow:none !important}
+.app.rails .rail .tbtn span:not(.inkdot){color:#E8F4F3 !important; font-weight:500}
+.app.rails .rail .tbtn:not([aria-pressed="true"]):hover{background:rgba(255,255,255,.1) !important}
+.app.rails .rail .tbtn[aria-pressed="true"]{background:linear-gradient(135deg,#FFD66B,#F2A93B) !important; outline:0 !important}
+.app.rails .rail .tbtn[aria-pressed="true"] svg, .app.rails .rail .tbtn[aria-pressed="true"] span:not(.inkdot){color:#3B2600 !important}
+.app.rails .rail .tbtn:not([aria-pressed="true"]) svg{color:#8FE3D6 !important}
+.app.rails #railR .tbtn:not([aria-pressed="true"]) svg{color:#FFD98A !important}
+.app.rails .rail .tbtn:disabled{opacity:.35}
+.app.rails .rail #msbtn:not([aria-pressed="true"]) svg, .app.rails .rail #tfbtn:not([aria-pressed="true"]) svg, .app.rails .rail #sigbtn:not([aria-pressed="true"]) svg, .app.rails .rail #picbtn:not([aria-pressed="true"]) svg{color:#FFD98A !important}
+.app.rails .rail .inkdot{border:2px solid #fff}
+.app.rails .rail #redo, .app.rails .rail #toolsbtn{margin-bottom:0}
+.app.rails #railR #redo::after, .app.rails #railR #inkbtn::after{content:none}
+.app.rails .rail #msel{height:36px !important; flex:0 0 36px !important; margin-top:7px; position:relative}
+.app.rails .rail #msel svg{width:18px; height:18px}
+.app.rails .rail #sigbtn, .app.rails .rail #clear, .app.rails .rail #bgbtn, .app.rails .rail #picbtn{margin-top:7px}
+.app.rails .rail .railx{background:rgba(255,255,255,.12); color:#E8F4F3; height:18px; flex:0 0 18px}
+.util{display:grid; grid-template-columns:1fr 1fr; gap:2px; width:46px; margin-top:7px; flex:0 0 auto}
+.util .hbtn{height:26px !important; min-height:26px !important; min-width:0 !important; width:22px; padding:0 !important; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.12) !important; border:0 !important; color:#fff !important; border-radius:7px}
+.util .hbtn[hidden]{display:none !important}
+.util .hbtn svg{width:14px !important; height:14px !important; color:#fff !important}
+.util .hl{display:none}
+.util #updbtn{background:#E8590C !important; font-size:0}
+.util #updbtn .hl2{font-size:0} .util #updbtn .hl2::after{content:'🔄'; font-size:13px}
+.util #srchbtn{font-size:12px}
+.pill{position:fixed; bottom:calc(3px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); z-index:40; display:flex; align-items:center; gap:3px; padding:2px 5px; border-radius:999px; background:rgba(10,45,51,.86); box-shadow:0 4px 16px rgba(0,0,0,.3); max-width:calc(100vw - 120px)}
+.pill .hbtn{height:28px !important; min-height:28px !important; min-width:28px !important; padding:0 5px !important; display:flex; align-items:center; justify-content:center; background:transparent !important; border:0 !important; color:#fff !important; border-radius:999px; font-size:11.5px}
+.pill .hbtn svg{width:15px !important; height:15px !important}
+.pill #pgbtn .n{display:none}
+.pill #docs{display:flex !important; margin:0 !important; padding:0 !important; min-height:0; background:none; border:0; overflow:visible}
+.pill #docs .dchip{display:none !important}
+.pill #docs .pager{display:flex; flex-wrap:nowrap; align-items:center; gap:3px; margin:0; padding:0 2px; background:none; border:0; box-shadow:none; color:#fff}
+.pill #docs .pager .prev, .pill #docs .pager .next, .pill #docs .pager .add{font-size:0 !important; width:28px; height:28px; min-width:0; min-height:0; padding:0 !important}
+.pill #docs .pager .prev::after{content:'›'; font-size:20px} .pill #docs .pager .next::after{content:'‹'; font-size:20px} .pill #docs .pager .add::after{content:'+'; font-size:20px}
+.pill #docs .pager .pgn{color:#fff; white-space:nowrap; font-size:12px; padding:0 4px; min-width:0}
+.app.rails .pop, .app.rails .toolpanel{top:4px !important; bottom:4px !important}
+.app.rails .echobar{bottom:44px}
+.cnr{position:absolute; z-index:26; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:#fff; border:4px solid #F08C00; box-shadow:0 1px 6px rgba(0,0,0,.4); touch-action:none; cursor:nwse-resize; box-sizing:border-box}
+.cnr.g-ne, .cnr.g-sw{cursor:nesw-resize}
+.cnr[hidden]{display:none}
+.stbar{z-index:27}
+.stbar .rot[hidden]{display:none}
+.wgrip{width:22px !important; height:22px !important; z-index:3}
+.wgrip.g-nw{left:0; top:0; right:auto; bottom:auto; cursor:nwse-resize; border-radius:0; background:linear-gradient(315deg,transparent 55%,#F08C00 55%)}
+.wgrip.g-ne{right:0; top:0; bottom:auto; cursor:nesw-resize; border-radius:0; background:linear-gradient(225deg,transparent 55%,#F08C00 55%)}
+.wgrip.g-sw{left:0; bottom:0; right:auto; cursor:nesw-resize; border-radius:0; background:linear-gradient(45deg,transparent 55%,#F08C00 55%)}
+.wgrip.g-se{border-radius:0; background:linear-gradient(135deg,transparent 55%,#F08C00 55%)}
+.wgh button{position:relative; z-index:4}
+.wg .wgh{padding-inline:14px !important}
+.tb .wgrip{position:absolute}
+.app[data-mode="draw"] .tb .wgrip{display:none}
+.siglist{display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.sigit{display:grid; gap:2px; justify-items:center; padding:6px; border:2px solid var(--line); border-radius:12px; background:#fff; color:#333; font:inherit; cursor:pointer}
+.sigit[aria-pressed="true"]{border-color:#0E6B73; box-shadow:0 0 0 2px #0E6B73}
+.sigcv{position:static !important; inset:auto !important; width:100% !important; height:90px !important; object-fit:contain; touch-action:auto}
+.vbody input[type="text"]{font:inherit; font-size:18px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--fg)}
+.tafcard{border:2px solid #C9A227; border-radius:14px; overflow:hidden; margin-bottom:12px; padding-bottom:10px; display:grid; gap:6px; text-align:center}
+.tafcard > :not(canvas){margin-inline:12px}
+.tafart{position:static !important; inset:auto !important; width:100% !important; height:auto !important; aspect-ratio:1000/440; touch-action:auto; cursor:default; display:block}
+.tafay{text-align:center; margin-block:0}
+.taftx{margin-block:0; font-size:18px; font-weight:600; line-height:1.9}
+.taftx[contenteditable="true"]{outline:2px dashed #0E6B73; border-radius:8px; padding:4px}
+.tafcard .certrow{justify-content:center}
+#tafsir .certbar select{font:inherit; padding:5px; border-radius:10px}
+.mfull{display:block; width:100%; margin-bottom:8px}
+.grp-h{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
+.grp-h .gdel{font-size:11px; padding:0 6px}
+
+/* v27 fix-ups */
+.app.rails #railR .tbtn:not([aria-pressed="true"]), .app.rails #railL .tbtn:not([aria-pressed="true"]){background:transparent !important}
+.app.rails #railL .tbtn:not([aria-pressed="true"]) svg{color:#8FE3D6 !important}
+.app.rails #railR .tbtn:not([aria-pressed="true"]) svg, .app.rails #railL #msbtn:not([aria-pressed="true"]) svg, .app.rails #railL #tfbtn:not([aria-pressed="true"]) svg, .app.rails #railL #picbtn:not([aria-pressed="true"]) svg{color:#FFD98A !important}
+.app.rails #railL .tbtn, .app.rails #railR .tbtn, .app.rails .rail #msel{height:34px !important; flex:0 0 34px !important}
+.app.rails #railL #bgbtn, .app.rails #railL #picbtn, .app.rails #railR #sigbtn, .app.rails #railR #clear, .app.rails #railR #msel, .util{margin-top:5px !important}
+.tbres{display:none !important}
+.tb .wgrip{opacity:0; pointer-events:none}
+.tb:hover .wgrip, .tb:focus-within .wgrip{opacity:1; pointer-events:auto}
+.pgn, #num{direction:ltr; unicode-bidi:isolate}
+.wg{transform-origin:0 0}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -962,6 +1053,9 @@ body.student #games{z-index:500}
           <div class="sep"></div>
           <button class="tbtn" type="button" id="gbtn"><i data-ic="trophy"></i><span>ألعاب</span></button>
           <button class="tbtn" type="button" id="msbtn"><i data-ic="quran"></i><span>مصحف</span></button>
+          <button class="tbtn" type="button" id="tfbtn"><i data-ic="tafsir"></i><span>تفسير</span></button>
+          <button class="tbtn" type="button" id="picbtn"><i data-ic="picture"></i><span>صورة/لوجو</span></button>
+          <button class="tbtn" type="button" id="sigbtn"><i data-ic="sign"></i><span>توقيع</span></button>
           <button class="tbtn" type="button" id="echobtn" aria-pressed="false"><i data-ic="echo"></i><span>صدى</span></button>
           <button class="tbtn" type="button" id="certbtn"><i data-ic="award"></i><span>شهادة</span></button>
         </div>
@@ -994,12 +1088,13 @@ body.student #games{z-index:500}
 <input type="file" id="rfile" accept=".json,application/json" hidden>
 <input type="file" id="cfile" accept="image/*" capture="environment" hidden>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="tafsir.js"></script>
 
 <script>
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '26';
+  const APP_VER = '27';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -1208,6 +1303,9 @@ body.student #games{z-index:500}
     hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
     echo:'<path d="M2 10v4"/><path d="M6 6v12"/><path d="M10 3v18"/><path d="M14 8v8"/><path d="M18 5v14"/><path d="M22 10v4"/>',
+    tafsir:'<path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3 2 4-4 4 4"/>',
+    picture:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+    sign:'<path d="M3 17c3-1 5-11 8-10 2 1-3 9 0 9 2 0 3-4 5-4 1 0 0 3 2 3 1 0 2-1 3-2M3 21h18"/>',
     quran:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
     trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
@@ -1714,7 +1812,7 @@ body.student #games{z-index:500}
     c.fill('nonzero'); c.stroke();
   }
   function paint(c, s){
-    if(s.t === 'st'){ if(s.ay) paintAyah(c, s); else paintSticker(c, s); return; }
+    if(s.t === 'st'){ if(s.pic) paintPic(c, s); else if(s.ay) paintAyah(c, s); else paintSticker(c, s); return; }
     if(SHAPES.indexOf(s.t) >= 0){ paintShape(c, s); return; }
     const p = s.p;
     if(!p || !p.length) return;
@@ -2069,6 +2167,7 @@ body.student #games{z-index:500}
   board.append(stbar);
   function stBox(s){
     const c = bctx; let w = s.z, hh_ = s.z;
+    if(s.pic){ const turned = (s.rot || 0) % 180 === 90; w = turned ? s.z * s.ar : s.z; hh_ = turned ? s.z : s.z * s.ar; return {x:s.p[0][0] - w / 2, y:s.p[0][1] - hh_ / 2, w:w, h:hh_}; }
     if(s.ay){ const L = ayLay(c, s); return {x:s.p[0][0] - L.w / 2, y:s.p[0][1] - L.h / 2, w:L.w, h:L.h}; }
     if(s.b){ c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '600 ' + (s.z * 0.34) + 'px "Readex Pro",system-ui,sans-serif'; w = c.measureText(s.x).width + s.z * 0.6; c.restore(); hh_ = s.z * 0.62; }
     return {x:s.p[0][0] - w / 2, y:s.p[0][1] - hh_ / 2, w:w, h:hh_};
@@ -2084,26 +2183,49 @@ body.student #games{z-index:500}
   }
   function stShow(s){
     stSelObj = s;
-    if(!s || page().strokes.indexOf(s) < 0){ stSelObj = null; stbar.hidden = true; return; }
+    if(!s || page().strokes.indexOf(s) < 0){ stSelObj = null; stbar.hidden = true; cnrs.forEach(function(c){ c.hidden = true; }); return; }
     const br = board.getBoundingClientRect(), f = br.width / W, b = stBox(s);
     stbar.hidden = false;
     stbar.querySelectorAll('.aynav').forEach(function(b){ b.hidden = !s.ay; });
     stbar.style.left = clamp((b.x + b.w / 2) * f - stbar.offsetWidth / 2, 2, Math.max(2, br.width - stbar.offsetWidth - 2)) + 'px';
     let top = b.y * f - 46; if(top < 2) top = (b.y + b.h) * f + 6;
     stbar.style.top = top + 'px';
+    stbar.querySelector('.rot').hidden = !s.pic;
+    cnrs.forEach(function(c, i){ c.hidden = false; c.style.left = (b.x + (i % 2 ? b.w : 0)) * f + 'px'; c.style.top = (b.y + (i > 1 ? b.h : 0)) * f + 'px'; });
   }
+  const cnrs = ['nw', 'ne', 'sw', 'se'].map(function(n){
+    const el = h('div', {class:'cnr g-' + n, hidden:true, title:'اسحب للتكبير والتصغير'});
+    board.append(el);
+    let st = null;
+    el.addEventListener('pointerdown', function(e){
+      e.stopPropagation(); e.preventDefault(); if(!stSelObj) return;
+      const a = pt(e), s = stSelObj;
+      st = {s:s, id:e.pointerId, z:s.z, d:Math.max(10, Math.hypot(a[0] - s.p[0][0], a[1] - s.p[0][1]))};
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    el.addEventListener('pointermove', function(e){
+      if(!st || e.pointerId !== st.id) return;
+      const a = pt(e);
+      st.s.z = clamp(st.z * Math.hypot(a[0] - st.s.p[0][0], a[1] - st.s.p[0][1]) / st.d, 30, st.s.pic ? 2200 : 600);
+      rebuild(); stShow(st.s);
+    });
+    const up = function(){ if(st){ st = null; buttons(); save(); } };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    return el;
+  });
   function stRefresh(){ rebuild(); buttons(); save(); stShow(stSelObj); }
   const stb = function(label, txt, fn){ return h('button', {type:'button', 'aria-label':label, onclick:fn}, txt); };
   stbar.append(
     stb('تصغير الملصق', '−', function(){ if(stSelObj){ stSelObj.z = Math.max(30, stSelObj.z / 1.2); stRefresh(); } }),
-    stb('تكبير الملصق', '+', function(){ if(stSelObj){ stSelObj.z = Math.min(600, stSelObj.z * 1.2); stRefresh(); } }),
+    stb('تكبير الملصق', '+', function(){ if(stSelObj){ stSelObj.z = Math.min(stSelObj.pic ? 2200 : 600, stSelObj.z * 1.2); stRefresh(); } }),
+    (function(){ const r = stb('لف الصورة', '⟳', function(){ if(stSelObj && stSelObj.pic){ stSelObj.rot = ((stSelObj.rot || 0) + 90) % 360; stRefresh(); } }); r.className = 'rot'; return r; })(),
     stb('حذف الملصق', '🗑', function(){ if(!stSelObj) return; const pg = page(), i = pg.strokes.indexOf(stSelObj); if(i >= 0) pg.strokes.splice(i, 1); stSelObj = null; stRefresh(); }),
     stb('تم', '✓', function(){ stShow(null); }));
   const ayp = stb('الآية السابقة', '→ السابقة', function(){ ayStep(-1); }), ayn = stb('الآية التالية', 'التالية ←', function(){ ayStep(1); });
   ayp.className = ayn.className = 'aynav'; stbar.prepend(ayp, ayn);
   let stDrag = null;
   board.addEventListener('pointerdown', function(e){
-    if(stbar.contains(e.target) || e.target.closest('.wg,.tb')) return;
+    if(stbar.contains(e.target) || e.target.closest('.wg,.tb,.cnr')) return;
     if(!(mode === 'select' || tool === 'sticker')){ if(stSelObj) stShow(null); return; }
     const a = pt(e), s = stHit(a);
     if(!s){ if(stSelObj){ stShow(null); if(tool === 'sticker' && mode === 'draw') e.stopPropagation(); } return; }
@@ -2406,6 +2528,11 @@ body.student #games{z-index:500}
       }}, '✕'));
     const res = h('div', {class:'tbres', title:'تغيير العرض'});
     el.append(bar, tx, res);
+    fourGrips(el, function(){ const br = board.getBoundingClientRect(); return {fs:t.fs, w:t.w, x:t.x, cx:t.x + t.w / 2, bw:br.width}; }, function(k2, st){
+      t.fs = clamp(Math.round(st.fs * k2 * 10) / 10, 1.5, 20);
+      t.w = clamp(st.w * k2, 10, 100); t.x = clamp(st.cx - t.w / 2, 0, 100 - t.w);
+      el.style.left = t.x + '%'; el.style.width = t.w + '%'; el.style.setProperty('--tfs', t.fs);
+    }, save);
     let off = null;
     handle.addEventListener('pointerdown', function(e){
       const r = el.getBoundingClientRect(); off = {dx:e.clientX - r.left, dy:e.clientY - r.top};
@@ -2422,6 +2549,20 @@ body.student #games{z-index:500}
       el.style.width = t.w + '%';
     }, save);
     return el;
+  }
+  /* أربع زوايا للتكبير والتصغير: النسبة = بعد الإصبع عن المركز */
+  function fourGrips(el, begin, apply, end){
+    ['nw', 'ne', 'sw', 'se'].forEach(function(n){
+      const g = h('div', {class:'wgrip g-' + n, title:'اسحب للتكبير والتصغير'});
+      el.append(g);
+      let st = null;
+      g.addEventListener('pointerdown', function(e){
+        e.stopPropagation();
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        st = begin(); st._x = cx; st._y = cy; st._d = Math.max(20, Math.hypot(e.clientX - cx, e.clientY - cy));
+      });
+      dragger(g, function(e){ if(st) apply(Math.hypot(e.clientX - st._x, e.clientY - st._y) / st._d, st); }, function(){ st = null; if(end) end(); });
+    });
   }
   function renderItems(){
     const il = $('#ilayer');
@@ -2675,11 +2816,7 @@ body.student #games{z-index:500}
       size(wd.d.w || 260);
       const sb = function(label, txt, d){ return h('button', {class:'wgsz', type:'button', 'aria-label':label, onclick:function(){ size(wd.d.w + d); clampWidget(wd); save(); }}, txt); };
       head.insertBefore(h('span', {class:'wgszg'}, sb('تصغير', '−', -50), sb('تكبير', '+', 50)), head.lastChild);
-      const grip = h('div', {class:'wgrip', title:'اسحب للتكبير والتصغير'});
-      box.append(grip);
-      let st0 = null;
-      grip.addEventListener('pointerdown', function(e){ st0 = {x:e.clientX, w:wd.d.w}; });
-      dragger(grip, function(e){ if(st0) size(st0.w + (e.clientX - st0.x)); }, function(){ clampWidget(wd); save(); });
+      fourGrips(box, function(){ return {w:wd.d.w}; }, function(k2, st){ size(st.w * k2); }, function(){ clampWidget(wd); save(); });
       let off = null, moved = false;
       v.addEventListener('pointerdown', function(e){ const r = box.getBoundingClientRect(); off = {dx:e.clientX - r.left, dy:e.clientY - r.top, x:e.clientX, y:e.clientY}; moved = false; });
       dragger(v, function(e){
@@ -2987,11 +3124,7 @@ body.student #games{z-index:500}
       setS(wd.s || 1);
       const bt = function(label, txt, d){ return h('button', {class:'wgsz', type:'button', 'aria-label':label, onclick:function(){ setS(wd.s + d); clampWidget(wd); save(); }}, txt); };
       head.insertBefore(h('span', {class:'wgszg'}, bt('تصغير', '−', -0.15), bt('تكبير', '+', 0.15)), head.lastChild);
-      const grip = h('div', {class:'wgrip', title:'اسحب للتكبير والتصغير'});
-      el.append(grip);
-      let st0 = null;
-      grip.addEventListener('pointerdown', function(e){ e.stopPropagation(); st0 = {x:e.clientX, y:e.clientY, s:wd.s, w:el.offsetWidth, h:el.offsetHeight}; });
-      dragger(grip, function(e){ if(st0) setS(st0.s + ((e.clientX - st0.x) / st0.w + (e.clientY - st0.y) / st0.h) / 2); }, function(){ clampWidget(wd); save(); });
+      fourGrips(el, function(){ return {s:wd.s}; }, function(k2, st){ setS(st.s * k2); }, function(){ clampWidget(wd); save(); });
     }
     (wd.type === 'camera' ? camLayer() : $('#wlayer')).append(el);
     const api = def.build(body, wd, el) || {};
@@ -3157,7 +3290,13 @@ body.student #games{z-index:500}
     ul.innerHTML = '';
     let lastGrp = null, curRow = null;
     state.pages.forEach(function(p, i){
-      if(p.grp && p.grp !== lastGrp) ul.append(h('li', {class:'grp-h'}, p.grp));
+      if(p.grp && p.grp !== lastGrp){
+        const g = p.grp;
+        ul.append(h('li', {class:'grp-h'}, h('span', null, g), h('button', {type:'button', class:'mini warn gdel', onclick:function(){
+          if(delGrp === g){ clearTimeout(delGrpTimer); delGroup(g); return; }
+          delGrp = g; renderIndex(); clearTimeout(delGrpTimer); delGrpTimer = setTimeout(function(){ delGrp = null; renderIndex(); }, 3500);
+        }}, delGrp === g ? 'اضغط تاني للتأكيد' : '🗑 حذف الملف كله')));
+      }
       lastGrp = p.grp || null;
       const li = h('li', {class:'row' + (i === state.cur ? ' cur' : '')});
       if(i === state.cur) curRow = li;
@@ -3283,9 +3422,9 @@ body.student #games{z-index:500}
     const toolsBtn = h('button', {class:'tbtn accent', id:'toolsbtn', type:'button', 'aria-pressed':'false', 'aria-controls':'toolpanel'}, svg('layout'), h('span', null, 'الأدوات'));
     filesBtn.onclick = function(){ panel.hidden = true; openPop('files', filesBtn); };
     toolsBtn.onclick = function(){ closePop(); panel.hidden = !panel.hidden; toolsBtn.setAttribute('aria-pressed', String(!panel.hidden)); };
-    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn', 'certbtn', 'echobtn', 'msbtn'].indexOf(b.id) < 0; });
+    const rest = all.filter(function(b){ return used.indexOf(b) < 0 && ['bgbtn', 'addtext', 'capbtn', 'tplbtn', 'gbtn', 'certbtn', 'echobtn', 'msbtn', 'tfbtn', 'picbtn', 'sigbtn'].indexOf(b.id) < 0; });
     rest.forEach(function(b){ b.remove(); });
-    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), $('#msbtn'), $('#echobtn'), $('#certbtn'), toolsBtn));
+    row.append(h('div', {class:'tgrid'}, $('#bgbtn'), $('#addtext'), filesBtn, $('#capbtn'), $('#tplbtn'), $('#gbtn'), $('#msbtn'), $('#tfbtn'), $('#picbtn'), $('#sigbtn'), $('#echobtn'), $('#certbtn'), toolsBtn));
     document.addEventListener('pointerdown', function(e){
       if(panel.hidden) return;
       if(panel.contains(e.target) || e.target.closest('#toolsbtn')) return;
@@ -3340,6 +3479,13 @@ body.student #games{z-index:500}
       res.innerHTML = '';
       if(!inp.value.trim()){ res.append(h('p', {class:'wsm'}, 'البحث في الملفات المضافة من «ملفاتي» وفي أسماء الصفحات.')); return; }
       const list = findAll(inp.value);
+      const asked = inp.value;
+      qLoad().then(function(){
+        const q = norm(asked).replace(/\s+/g, ' ').trim().replace(/^سوره /, '');
+        if(q.length < 1 || inp.value !== asked) return;
+        const found = QD.names.map(function(n, i){ return [norm(n), i]; }).filter(function(x){ return x[0] === q || x[0] === 'ال' + q; });
+        found.forEach(function(x){ res.prepend(h('button', {type:'button', class:'srit', onclick:function(){ box.remove(); openMushaf('سورة ' + QD.names[x[1]]); }}, h('strong', null, '📖 سورة ' + QD.names[x[1]]), h('span', null, 'من المصحف'))); });
+      }).catch(function(){});
       if(!list.length){ res.append(h('p', {class:'wsm'}, 'لا توجد نتائج. تأكد أن الملف مضاف من «ملفاتي».')); return; }
       list.forEach(function(r){
         res.append(h('button', {type:'button', class:'srit', onclick:function(){ box.remove(); go(r.i); }},
@@ -3495,6 +3641,7 @@ body.student #games{z-index:500}
       const len = QD.u[si].length;
       const from = h('input', {type:'number', min:'1', max:String(len), value:String(at || 1), 'aria-label':'من آية'});
       const to = h('input', {type:'number', min:'1', max:String(len), value:String(at || Math.min(len, 5)), 'aria-label':'إلى آية'});
+      body.append(h('button', {type:'button', class:'btn go mfull', onclick:function(){ box.remove(); aySurah(si); }}, '📜 اعرض السورة كاملة على السبورة (' + arNum(len) + ' آية)'));
       body.append(h('div', {class:'mrange'}, h('b', null, 'سورة ' + QD.names[si]), 'من', from, 'إلى', to,
         h('button', {type:'button', class:'btn go', onclick:function(){
           const a = clamp(parseInt(from.value, 10) || 1, 1, len), b = clamp(parseInt(to.value, 10) || a, a, Math.min(len, a + 14));
@@ -3785,12 +3932,241 @@ body.student #games{z-index:500}
     $('#certbtn').onclick = open;
   })();
 
+  /* ---------- صور على السبورة: لوجو، توقيع، كارت تفسير ---------- */
+  const picCache = {};
+  function picGet(id){
+    let c = picCache[id];
+    if(c) return c;
+    c = picCache[id] = new Image();
+    c.onload = function(){ rebuild(); if(stSelObj) stShow(stSelObj); };
+    idbOp('readonly', function(s){ return s.get('pic:' + id); }).then(function(b){ if(b) c.src = URL.createObjectURL(b); }).catch(function(){});
+    return c;
+  }
+  function paintPic(c, s){
+    const im = picGet(s.pic), w = s.z, hh = s.z * s.ar;
+    c.save(); c.translate(s.p[0][0], s.p[0][1]); c.rotate((s.rot || 0) * Math.PI / 180);
+    if(im.complete && im.naturalWidth) c.drawImage(im, -w / 2, -hh / 2, w, hh);
+    c.restore();
+  }
+  /* يحط canvas على السبورة كعنصر يتحرك ويتكبر من الأربع زوايا */
+  function addPic(canvas, opt){
+    opt = opt || {};
+    return new Promise(function(res){
+      canvas.toBlob(function(blob){
+        if(!blob){ status('تعذر إضافة الصورة'); return res(); }
+        const id = uid(), ar = canvas.height / canvas.width;
+        const im = new Image(); picCache[id] = im;
+        im.onload = function(){
+          const br = board.getBoundingClientRect(), H = br.height * W / br.width;
+          let z = Math.min(opt.z || W * 0.35, W * 0.95);
+          if(z * ar > H * 0.92) z = H * 0.92 / ar;
+          const p = opt.corner ? [W - z / 2 - 30, H - z * ar / 2 - 30] : [W / 2, H / 2];
+          const s = {t:'st', pic:id, z:z, ar:ar, p:[p]};
+          const pg = page(); pg.strokes.push(s); pg.redo = [];
+          setMode('select'); rebuild(); buttons(); save(); stShow(s); res();
+        };
+        im.src = URL.createObjectURL(blob);
+        idbOp('readwrite', function(o){ return o.put(blob, 'pic:' + id); }).catch(function(){ status('الصورة مش هتتحفظ: المساحة ممتلئة'); });
+      }, 'image/png');
+    });
+  }
+  const picInput = h('input', {type:'file', accept:'image/*', hidden:true, 'aria-label':'اختيار صورة أو لوجو'});
+  $('#app').append(picInput);
+  picInput.addEventListener('change', function(){
+    const f = picInput.files && picInput.files[0]; picInput.value = '';
+    if(!f) return;
+    const u = URL.createObjectURL(f), im = new Image();
+    im.onload = function(){
+      const k2 = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k2)); c.height = Math.max(1, Math.round(im.naturalHeight * k2));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); addPic(c);
+    };
+    im.onerror = function(){ status('الملف ده مش صورة'); };
+    im.src = u;
+  });
+  $('#picbtn').onclick = function(){ closePop(); picInput.click(); };
+
+  /* ---------- التوقيع ---------- */
+  const SIGS = [['رقعة', '"Aref Ruqaa"', 700], ['نستعليق', '"Gulzar"', 400], ['فني', '"Rakkas"', 400], ['مصحفي', '"Amiri Quran"', 400]];
+  const SIG_INK = ['#14347A', '#111111', '#8A6D1D', '#0B6B4F', '#7A1F2B'];
+  function sigCanvas(name, style, ink, line){
+    const fs = 200, c = document.createElement('canvas'), g = c.getContext('2d');
+    const font = style[2] + ' ' + fs + 'px ' + style[1] + ',serif';
+    g.font = font; const tw = Math.ceil(g.measureText(name).width);
+    c.width = Math.min(2400, tw + fs * 1.6); c.height = Math.round(fs * 2.4);
+    g.font = font; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = g.strokeStyle = ink;
+    g.save(); g.translate(c.width / 2, c.height * 0.46); g.rotate(-0.055);
+    g.fillText(name, 0, 0, c.width - fs * 0.4); g.restore();
+    if(line){
+      const x0 = c.width - fs * 0.35, x1 = fs * 0.2, y = c.height * 0.8;
+      g.lineCap = 'round'; g.lineWidth = fs * 0.028;
+      g.beginPath(); g.moveTo(x0, y - fs * 0.16);
+      g.bezierCurveTo(x0 - (x0 - x1) * 0.28, y + fs * 0.2, x0 - (x0 - x1) * 0.62, y - fs * 0.16, x1, y - fs * 0.04);
+      g.bezierCurveTo(x1 - fs * 0.14, y + fs * 0.02, x1 + fs * 0.1, y + fs * 0.16, x1 + fs * 0.55, y + fs * 0.04);
+      g.stroke();
+    }
+    return c;
+  }
+  function openSig(){
+    closePop();
+    let name = '', ink = SIG_INK[0], line = true, pick = 0;
+    try{ const o = JSON.parse(localStorage.getItem('yahya-sig') || '{}'); name = o.n || ''; ink = o.c || ink; pick = o.s || 0; line = o.l !== false; }catch(e){}
+    const inp = h('input', {type:'text', value:name, placeholder:'اكتب اسمك هنا', 'aria-label':'الاسم', dir:'rtl'});
+    const list = h('div', {class:'siglist'});
+    const draw = function(){
+      list.innerHTML = '';
+      const t = inp.value.trim() || 'الشيخ يحيى';
+      SIGS.forEach(function(s, i){
+        const cv2 = sigCanvas(t, s, ink, line); cv2.className = 'sigcv';
+        list.append(h('button', {type:'button', class:'sigit', 'aria-pressed':String(i === pick), onclick:function(){ pick = i; draw(); }}, cv2, h('small', null, s[0])));
+      });
+    };
+    const colors = h('div', {class:'certrow'}, SIG_INK.map(function(c){ return h('button', {type:'button', class:'certsw', style:'background:' + c, 'aria-label':'لون ' + c, onclick:function(){ ink = c; draw(); }}); }));
+    const chk = h('input', {type:'checkbox'}); chk.checked = line; chk.onchange = function(){ line = chk.checked; draw(); };
+    const box = h('div', {class:'certov', role:'dialog', 'aria-label':'التوقيع'},
+      h('div', {class:'certbar'}, h('b', null, '✍️ توقيعي'), h('button', {type:'button', class:'btn go', onclick:function(){
+        const t = inp.value.trim(); if(!t){ inp.focus(); status('اكتب اسمك الأول'); return; }
+        try{ localStorage.setItem('yahya-sig', JSON.stringify({n:t, c:ink, s:pick, l:line})); }catch(e){}
+        const out = sigCanvas(t, SIGS[pick], ink, line); box.remove(); addPic(out, {z:420, corner:true});
+      }}, '📌 حط التوقيع على السبورة'), h('button', {type:'button', class:'btn', onclick:function(){ box.remove(); }}, '✕ إغلاق')),
+      h('div', {class:'vbody'}, inp, colors, h('label', {class:'certrow'}, chk, ' خط زخرفي تحت الاسم'), list));
+    box.addEventListener('keydown', function(e){ e.stopPropagation(); });
+    $('#app').append(box);
+    let tm = 0; inp.addEventListener('input', function(){ clearTimeout(tm); tm = setTimeout(draw, 150); });
+    draw();
+    if(document.fonts) Promise.all(SIGS.map(function(s){ return document.fonts.load(s[2] + ' 40px ' + s[1], 'ابجد').catch(function(){}); })).then(draw);
+    if(!name) inp.focus();
+  }
+  $('#sigbtn').onclick = openSig;
+
+  /* ---------- التفسير المصور للأطفال ---------- */
+  const SKY = {day:['#8FD3FF','#E8F8FF','#7BC67E'], dawn:['#FFB88C','#FFF1D6','#9CC77A'], dusk:['#7B6BB5','#F7B48B','#8C7A5B'],
+    night:['#0E1B45','#3A4C8F','#1F3B4D'], green:['#A8E6CF','#F1FFF3','#55A630'], garden:['#BDE0FE','#FFF5CC','#40916C'], sea:['#90DBF4','#E0FBFC','#1D7FA8'], red:['#5B2333','#E8785A','#3B1F1F']};
+  const splitEmoji = function(t){
+    if(window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(x){ return x.segment; });
+    return Array.from(t.replace(/\uFE0F/g, ''));
+  };
+  function tafArt(g, spec, x, y, w, hh){
+    const p = spec.split('|'), sky = SKY[p[0]] || SKY.day, em = splitEmoji(p[1] || '');
+    g.save(); g.beginPath(); g.rect(x, y, w, hh); g.clip();
+    const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]);
+    g.fillStyle = gr; g.fillRect(x, y, w, hh);
+    if(p[0] === 'night'){ g.fillStyle = '#FFFFFF'; for(let i = 0; i < 46; i++){ g.beginPath(); g.arc(x + (i * 197) % w, y + (i * 83) % (hh * 0.65), 1.5 + i % 3, 0, 7); g.fill(); } }
+    else if(p[0] !== 'red'){ g.fillStyle = 'rgba(255,255,255,.75)'; [[0.16, 0.2], [0.78, 0.14]].forEach(function(q){ [[0, 0, 30], [32, -8, 36], [66, 2, 27]].forEach(function(b){ g.beginPath(); g.arc(x + w * q[0] + b[0], y + hh * q[1] + b[1], b[2], 0, 7); g.fill(); }); }); }
+    g.fillStyle = sky[2];
+    g.beginPath(); g.moveTo(x, y + hh); g.lineTo(x, y + hh * 0.76);
+    g.bezierCurveTo(x + w * 0.25, y + hh * 0.62, x + w * 0.45, y + hh * 0.9, x + w * 0.68, y + hh * 0.76);
+    g.bezierCurveTo(x + w * 0.82, y + hh * 0.68, x + w * 0.93, y + hh * 0.72, x + w, y + hh * 0.74); g.lineTo(x + w, y + hh); g.fill();
+    const n = em.length, big = n > 3 ? 0.27 : n > 1 ? 0.34 : 0.48;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+    em.forEach(function(e, i){
+      const cx = x + w * (n === 1 ? 0.5 : 0.86 - i * (0.72 / (n - 1))), cy = y + hh * (0.5 + (i % 2 ? 0.1 : -0.04));
+      g.font = Math.round(hh * big) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+      g.fillText(e, cx, cy);
+    });
+    g.restore();
+  }
+  const wrapText = function(g, t, max){
+    const out = []; let cur = '';
+    t.split(' ').forEach(function(w){ const n = cur ? cur + ' ' + w : w; if(cur && g.measureText(n).width > max){ out.push(cur); cur = w; } else cur = n; });
+    if(cur) out.push(cur); return out;
+  };
+  const tafKey = function(si, i){ return 'yahya-taf:' + si + ':' + i; };
+  const tafText = function(si, i){ try{ return localStorage.getItem(tafKey(si, i)) || window.TAF[si + 1][i][2]; }catch(e){ return window.TAF[si + 1][i][2]; } };
+  const tafRange = function(c){ return c[0] === c[1] ? 'آية ' + arNum(c[0]) : 'الآيات ' + arNum(c[0]) + ' – ' + arNum(c[1]); };
+  function tafCard(si, i){
+    const c0 = window.TAF[si + 1][i], cw = 1000, art = 440, pad = 40;
+    const m = document.createElement('canvas').getContext('2d');
+    m.font = '400 44px "Amiri Quran","Amiri",serif'; m.direction = 'rtl';
+    const ayat = wrapText(m, ayText(si, c0[0], c0[1]), cw - pad * 2);
+    const showAy = ayat.length <= 7;
+    m.font = '600 42px "Readex Pro",system-ui,sans-serif';
+    const txt = wrapText(m, tafText(si, i), cw - pad * 2);
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = art + 70 + (showAy ? ayat.length * 92 + 20 : 0) + txt.length * 68 + 30;
+    const g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFFCF0'; g.fillRect(0, 0, cw, c.height);
+    tafArt(g, c0[3], 0, 0, cw, art);
+    let y = art + 38;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0E6B73'; g.font = '600 30px "Readex Pro",system-ui,sans-serif';
+    g.fillText('سورة ' + QD.names[si] + ' · ' + tafRange(c0), cw / 2, y); y += 66;
+    if(showAy){ g.fillStyle = '#14281D'; g.font = '400 44px "Amiri Quran","Amiri",serif'; ayat.forEach(function(l){ g.fillText(l, cw / 2, y); y += 92; }); g.fillStyle = '#C9A227'; g.fillRect(cw / 2 - 90, y - 44, 180, 4); y += 20; }
+    g.fillStyle = '#5A3A00'; g.font = '600 42px "Readex Pro",system-ui,sans-serif';
+    txt.forEach(function(l){ g.fillText(l, cw / 2, y); y += 68; });
+    g.strokeStyle = '#C9A227'; g.lineWidth = 10; g.strokeRect(5, 5, cw - 10, c.height - 10);
+    return c;
+  }
+  async function openTafsir(start){
+    closePop();
+    const old = $('#tafsir'); if(old) old.remove();
+    const sel = h('select', {'aria-label':'السورة'}), body = h('div', {class:'mbody'}, h('p', {class:'muted'}, 'جاري التحميل…'));
+    const box = h('div', {class:'certov', id:'tafsir', role:'dialog', 'aria-label':'التفسير المصور'},
+      h('div', {class:'certbar'}, h('b', null, '🎨 التفسير المصور للأطفال'), sel, h('button', {type:'button', class:'btn', onclick:function(){ box.remove(); }}, '✕ إغلاق')), body);
+    box.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Escape') box.remove(); });
+    $('#app').append(box);
+    try{ await qLoad(); if(!window.TAF) throw new Error('taf'); }catch(e){ body.textContent = 'تعذر التحميل. افتح النت وجرب تاني.'; return; }
+    await Promise.all([fontsQ(QD.basmala), document.fonts ? document.fonts.load('600 42px "Readex Pro"', 'ابجد').catch(function(){}) : 0]);
+    const order = [1]; for(let i = 114; i >= 78; i--) order.push(i);
+    order.forEach(function(n){ sel.append(h('option', {value:String(n - 1)}, 'سورة ' + QD.names[n - 1])); });
+    const show = function(si){
+      sel.value = String(si); body.innerHTML = '';
+      try{ localStorage.setItem('yahya-taf-last', String(si)); }catch(e){}
+      window.TAF[si + 1].forEach(function(c0, i){
+        const art = h('canvas', {class:'tafart'}); art.width = 1000; art.height = 440; tafArt(art.getContext('2d'), c0[3], 0, 0, 1000, 440);
+        const p = h('p', {class:'taftx'}, tafText(si, i));
+        const ed = h('button', {type:'button', class:'btn sm', onclick:function(){
+          const on = p.getAttribute('contenteditable') === 'true';
+          if(on){
+            const v = p.innerText.trim();
+            try{ if(v && v !== c0[2]) localStorage.setItem(tafKey(si, i), v); else localStorage.removeItem(tafKey(si, i)); }catch(e){}
+            p.removeAttribute('contenteditable'); p.textContent = tafText(si, i); ed.textContent = '✎ عدّل الشرح';
+          }else{ p.setAttribute('contenteditable', 'true'); p.focus(); ed.textContent = '✓ احفظ'; }
+        }}, '✎ عدّل الشرح');
+        body.append(h('article', {class:'tafcard'}, art,
+          h('small', null, tafRange(c0)),
+          h('p', {class:'mtext tafay'}, ayText(si, c0[0], c0[1])), p,
+          h('div', {class:'certrow'}, h('button', {type:'button', class:'btn go', onclick:function(){ box.remove(); addPic(tafCard(si, i), {z:W * (board.clientWidth < 600 ? 0.85 : 0.46)}); }}, '📌 على السبورة'), ed)));
+      });
+      body.append(h('p', {class:'muted'}, 'شرح مبسط بصياغة مساعدة بالذكاء الاصطناعي على معاني التفسير الميسر. راجعه قبل الحصة، وتقدر تعدله.'));
+      body.scrollTop = 0;
+    };
+    sel.addEventListener('change', function(){ show(+sel.value); });
+    let first = start;
+    if(first === undefined){ try{ first = +(localStorage.getItem('yahya-taf-last') || 113); }catch(e){ first = 113; } }
+    show(window.TAF[first + 1] ? first : 113);
+  }
+  $('#tfbtn').onclick = function(){ openTafsir(); };
+
+  /* السورة كاملة: كل صفحة فيها اللي يكفيها من الآيات */
+  async function aySurah(si){
+    await qLoad(); await fontsQ(QD.u[si][0]);
+    const br = board.getBoundingClientRect(), H = br.height * W / br.width, len = QD.u[si].length, z = br.width < 600 ? 250 : 165;
+    const made = [];
+    let a = 1;
+    while(a <= len){
+      let b = a;
+      while(b < len && ayLay(bctx, {z:z, x:ayText(si, a, b + 1)}).h <= H - 110) b++;
+      const s = {t:'st', z:z, p:[[W / 2, H / 2]]};
+      ayFill(s, si, a, b); s.p = [[W / 2, Math.max(ayLay(bctx, s).h / 2 + 10, (H - 60) / 2)]];
+      const pg = newPage('سورة ' + QD.names[si] + ' ' + arNum(made.length + 1));
+      pg.title = 'سورة ' + QD.names[si] + ' ' + arNum(made.length + 1);
+      pg.strokes.push(s); made.push(pg); a = b + 1;
+    }
+    const cur = page(), empty = !cur.bg && !cur.strokes.length && !cur.texts.length;
+    const at = state.cur + (empty ? 0 : 1);
+    state.pages.splice.apply(state.pages, [at, empty ? 1 : 0].concat(made));
+    state.cur = at; show(); save();
+    status('سورة ' + QD.names[si] + ' كاملة في ' + arNum(made.length) + ' صفحة. قلّب بالأسهم.', 5000);
+  }
+
   /* ---------- wide screens: tools on both sides, one top bar ---------- */
   (function(){
     const app = $('#app'), bar = $('.brandbar'), work = $('#workarea');
     const railR = h('div', {class:'rail', id:'railR', role:'toolbar', 'aria-label':'أدوات الرسم'});
     const railL = h('div', {class:'rail', id:'railL', role:'toolbar', 'aria-label':'المحتوى والأدوات'});
-    const hist = h('div', {class:'grp tophist'});
     const ink = h('div', {id:'inkpop', hidden:true, role:'dialog', 'aria-label':'اللون والسمك'}, h('div', {class:'gl'}, 'اللون'), h('div', {class:'inkc'}), h('div', {class:'gl'}, 'السمك'), h('div', {class:'inks'}));
     const dot = h('span', {class:'inkdot', 'aria-hidden':'true'});
     const inkBtn = h('button', {class:'tbtn', type:'button', id:'inkbtn', 'aria-haspopup':'true'}, dot, h('span', null, 'اللون'));
@@ -3799,7 +4175,6 @@ body.student #games{z-index:500}
     inkBtn.onclick = function(){ closePop(); ink.hidden = !ink.hidden; };
     ink.addEventListener('click', function(){ setTimeout(paintDot, 0); });
     document.addEventListener('pointerdown', function(e){ if(!ink.hidden && !ink.contains(e.target) && !e.target.closest('#inkbtn')) ink.hidden = true; });
-    bar.insertBefore($('#docs'), $('#updbtn').parentNode);
     const side = function(k){
       const R = k === 'R', key = 'yahya-hide' + k, cls = 'no' + k;
       const set = function(v){
@@ -3815,6 +4190,7 @@ body.student #games{z-index:500}
     };
     let moved = [], on = false;
     const syncR = side('R'), syncL = side('L');
+    const util = h('div', {class:'util'}), pill = h('div', {class:'pill', role:'group', 'aria-label':'الصفحات والتكبير'});
     const move = function(node, to, before){ if(!node) return; moved.push([node, node.parentNode, node.nextSibling]); to.insertBefore(node, before || null); };
     function apply(){
       const want = window.innerWidth >= 700;
@@ -3822,15 +4198,20 @@ body.student #games{z-index:500}
       on = want; app.classList.toggle('rails', on); closePop(); ink.hidden = true;
       if(!on){
         for(let i = moved.length - 1; i >= 0; i--){ const m = moved[i]; m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); }
-        moved = []; inkBtn.remove(); hist.remove();
+        moved = []; inkBtn.remove(); util.remove(); pill.remove();
       }else{
         const t = function(s){ return document.querySelector(s); };
         ['#msel', '#mdraw', '[data-tool="pen"]', '[data-tool="hl"]', '[data-tool="brush"]', '[data-tool="erase"]', '#shapebtn', '#stkbtn', '#addtext'].forEach(function(s){ move(t(s), railR); });
-        railR.append(inkBtn);
-        ['#filesbtn', '#bgbtn', '#tplbtn', '#tjbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#capbtn', '#gbtn', '#msbtn', '#echobtn', '#certbtn', '#toolsbtn'].forEach(function(s){ move(t(s), railL); });
+        railR.append(inkBtn); move($('#sigbtn'), railR);
+        ['#undo', '#redo'].forEach(function(s){ move($(s), railR, $('#msel')); });
+        move($('#clear'), railR);
+        ['#msbtn', '#tfbtn', '#filesbtn', '#tjbtn', '#gbtn', '#certbtn', '#echobtn', '#capbtn', '[data-tool="laser"]', '[data-tool="cane"]', '#bgbtn', '#tplbtn', '#toolsbtn', '#picbtn'].forEach(function(s){ move(t(s), railL); });
         move($('#colors'), ink.querySelector('.inkc')); move($('#sizes'), ink.querySelector('.inks'));
-        bar.insertBefore(hist, $('#updbtn').parentNode);
-        ['#undo', '#redo', '#clear'].forEach(function(s){ move($(s), hist); });
+        railL.append(util);
+        ['#srchbtn', '#savebtn', '#updbtn', '#full'].forEach(function(s){ move($(s), util); });
+        app.append(pill);
+        move($('#pgbtn'), pill); move($('#docs'), pill);
+        ['#zout', '#zfit', '#zin'].forEach(function(s){ move($(s), pill); });
         setTimeout(paintDot, 50);
       }
       syncR(); syncL();

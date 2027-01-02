@@ -1,5 +1,5 @@
-const V = 'yahya-board-v26';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './quran.json'];
+const V = 'yahya-board-v27';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './quran.json', './tafsir.js', './fonts/AmiriQuran-Regular.ttf', './fonts/ArefRuqaa-Bold.ttf', './fonts/Gulzar-Regular.ttf', './fonts/Rakkas-Regular.ttf'];
 const CDN = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(V).then(function(c){ return c.addAll(CORE.map(function(u){ return new Request(u, {cache:'reload'}); })); }).then(function(){ return self.skipWaiting(); }));
