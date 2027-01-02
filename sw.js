@@ -1,4 +1,4 @@
-const V = 'yahya-board-v25';
+const V = 'yahya-board-v26';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './quran.json'];
 const CDN = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', function(e){

@@ -822,6 +822,16 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 #gbody .qq{font-family:"Amiri Quran","Amiri",serif; font-size:21px; line-height:2.1}
 #gbody .opts.one{display:grid; grid-template-columns:1fr; gap:6px}
 #gbody .btn.go{background:#2F9E44; color:#fff; border-color:transparent}
+
+.livewrap{margin:6px 0; display:grid; gap:4px}
+.livewrap > .btn[aria-pressed="true"]{background:#C92A2A; color:#fff}
+.livebox p{margin:0}
+.livebox:empty{display:none}
+.livelink{flex:1 1 160px; min-width:0; font-size:12px; padding:5px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg)}
+.joinbox{display:grid; gap:10px; justify-items:center; text-align:center}
+.joinbox input{font:inherit; font-size:16px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--fg)}
+body.student .modal#games{background:#0E3B40}
+body.student #games{z-index:500}
 </style>
 <meta name="theme-color" content="#0A2E36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -989,7 +999,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
 (function(){
   'use strict';
   const CAMERA = /*CAM*/true/*CAM*/;
-  const APP_VER = '25';
+  const APP_VER = '26';
   const W = 1600, DH = 1000, MAXP = 700;
   const KEY = 'yahya-board-v3', OLD = ['halaqa-board-v2', 'halaqa-board-v1'];
   const PDF_VER = '3.11.174';
@@ -4248,26 +4258,14 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     if(!wh || wh.key !== G.wheel) wh = {key:G.wheel, items:all.slice(), rot:0, win:'', busy:false};
     const w = wh, cv_ = h('canvas', {class:'wheelcv', width:'600', height:'600', 'aria-label':'عجلة الاختيار'});
     const out = h('div', {class:'big ok', 'aria-live':'polite'}, w.win);
-    const paintW = function(){
-      const c = cv_.getContext('2d'), n = w.items.length, A = Math.PI * 2 / (n || 1);
-      c.clearRect(0, 0, 600, 600);
-      for(let i = 0; i < n; i++){
-        const a = w.rot + i * A;
-        c.beginPath(); c.moveTo(300, 300); c.arc(300, 300, 280, a, a + A); c.closePath();
-        c.fillStyle = WCOL[(i + (n % WCOL.length === 1 && i === n - 1 ? 3 : 0)) % WCOL.length]; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
-        c.save(); c.translate(300, 300); c.rotate(a + A / 2); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
-        c.font = '700 ' + Math.max(15, Math.min(30, 520 / n + 6)) + 'px "Readex Pro",system-ui,sans-serif';
-        c.fillText(w.items[i], 172, 0, 190); c.restore();
-      }
-      c.beginPath(); c.arc(300, 300, 44, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#C9A227'; c.stroke();
-      c.beginPath(); c.moveTo(300, 66); c.lineTo(272, 6); c.lineTo(328, 6); c.closePath(); c.fillStyle = '#212529'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
-    };
+    const paintW = function(){ wheelPaint(cv_, w.items, w.rot); };
     const spin = function(){
       if(w.busy || w.items.length < 2) return;
       w.busy = true; w.win = ''; out.textContent = '';
       const n = w.items.length, A = Math.PI * 2 / n, pick = Math.floor(Math.random() * n);
       const start = w.rot, top = -Math.PI / 2, want = top - (pick + 0.15 + Math.random() * 0.7) * A;
       const turn = Math.PI * 2, delta = (((want - start) % turn) + turn) % turn + turn * 5, t0 = performance.now(), dur = 4200;
+      if(liveSpin) liveSpin({items:w.items, start:start, delta:delta, dur:dur});
       const tick = function(now){
         const k = Math.min(1, (now - t0) / dur);
         w.rot = start + delta * (1 - Math.pow(1 - k, 3)); paintW();
@@ -4347,7 +4345,7 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       h('div', {class:'grp'}, file,
         h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pzScene('mosque'), n); renderGame(); }}, '🕌 مسجد'),
         h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pzScene('garden'), n); renderGame(); }}, '🌳 حديقة'),
-        h('button', {class:'btn sm', type:'button', onclick:function(){ file.click(); }}, '🖼️ صورة من جهازي'),
+        h('button', {class:'btn sm', type:'button', 'data-local':'1', onclick:function(){ file.click(); }}, '🖼️ صورة من جهازي'),
         h('button', {class:'btn sm', type:'button', onclick:function(){ pzNew(pz.src, n); renderGame(); }}, 'خلط من جديد')));
   }
   /* ---------- إيه الآية اللي بعدها؟ (من نص المصحف) ---------- */
@@ -4379,6 +4377,201 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
       })),
       h('div', {class:'grp'}, h('button', {class:'btn', type:'button', onclick:function(){ nxNew(nx.si); renderGame(); }}, 'سؤال جديد')));
   }
+  /* ---------- الطالب يلعب من جهازه (في الألعاب فقط) ---------- */
+  const LIVE = (function(){
+    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    try{ const t = localStorage.getItem('yahya-broker'); if(t) BROKERS.unshift(t); }catch(_){}
+    const te = new TextEncoder(), td = new TextDecoder();
+    const join = function(list){ const n = list.reduce(function(a, x){ return a + x.length; }, 0), out = new Uint8Array(n); let o = 0; list.forEach(function(x){ out.set(x, o); o += x.length; }); return out; };
+    const mstr = function(s){ const b = te.encode(s); return join([new Uint8Array([b.length >> 8, b.length & 255]), b]); };
+    const packet = function(type, body){ const len = []; let n = body.length; do{ let d = n % 128; n = Math.floor(n / 128); if(n) d |= 128; len.push(d); }while(n); return join([new Uint8Array([type].concat(len)), body]); };
+    /* عميل MQTT صغير */
+    function mqtt(url, sub, onMsg, onState){
+      let ws = null, buf = new Uint8Array(0), ping = 0, dead = false, up = false;
+      const open = function(){
+        buf = new Uint8Array(0);
+        try{ ws = new WebSocket(url, 'mqtt'); }catch(e){ onState(false); return; }
+        ws.binaryType = 'arraybuffer';
+        ws.onopen = function(){ ws.send(packet(0x10, join([mstr('MQTT'), new Uint8Array([4, 2, 0, 60]), mstr('sb' + Math.random().toString(36).slice(2, 12))]))); };
+        ws.onmessage = function(e){
+          buf = join([buf, new Uint8Array(e.data)]);
+          for(;;){
+            if(buf.length < 2) return;
+            let len = 0, mul = 1, i = 1, d;
+            do{ if(i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128; }while(d & 128);
+            if(buf.length < i + len) return;
+            const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+            if(type === 2){ if(body[1] !== 0){ ws.close(); return; } ws.send(packet(0x82, join([new Uint8Array([0, 1]), mstr(sub), new Uint8Array([0])]))); }
+            else if(type === 9){ up = true; clearInterval(ping); ping = setInterval(function(){ if(ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0])); }, 25000); onState(true); }
+            else if(type === 3){ const tl = (body[0] << 8) | body[1]; onMsg(body.slice(2 + tl)); }
+          }
+        };
+        ws.onclose = function(){ clearInterval(ping); if(dead) return; const was = up; up = false; onState(false); if(was) setTimeout(function(){ if(!dead) open(); }, 2000); };
+      };
+      open();
+      return {pub:function(topic, data){ if(up && ws.readyState === 1) ws.send(packet(0x30, join([mstr(topic), data]))); }, close:function(){ dead = true; clearInterval(ping); try{ ws.close(); }catch(_){} }};
+    }
+    /* كل الرسائل مشفرة بمفتاح موجود في اللينك بس */
+    async function keys(secret){
+      const sha = async function(s){ return new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s))); };
+      const key = await crypto.subtle.importKey('raw', await sha('k' + secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
+      const top = Array.prototype.map.call(await sha('t' + secret), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 32);
+      return {
+        h:'sabbora/' + top + '/h', s:'sabbora/' + top + '/s',
+        seal:async function(o){ const iv = crypto.getRandomValues(new Uint8Array(12)); return join([iv, new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, key, te.encode(JSON.stringify(o))))]); },
+        open:async function(b){ try{ return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0, 12)}, key, b.slice(12)))); }catch(e){ return null; } }
+      };
+    }
+    return {brokers:BROKERS, mqtt:mqtt, keys:keys};
+  })();
+  const playMatch = /^#play=([a-z0-9]{16,40})\.(\d)$/.exec(location.hash);
+  const STUDENT = !!playMatch;
+  let liveSpin = null, host = null;
+  function wheelPaint(cv_, items, rot){
+    const c = cv_.getContext('2d'), n = items.length, A = Math.PI * 2 / (n || 1);
+    c.clearRect(0, 0, 600, 600);
+    for(let i = 0; i < n; i++){
+      const a = rot + i * A;
+      c.beginPath(); c.moveTo(300, 300); c.arc(300, 300, 280, a, a + A); c.closePath();
+      c.fillStyle = WCOL[(i + (n % WCOL.length === 1 && i === n - 1 ? 3 : 0)) % WCOL.length]; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
+      c.save(); c.translate(300, 300); c.rotate(a + A / 2); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+      c.font = '700 ' + Math.max(15, Math.min(30, 520 / n + 6)) + 'px "Readex Pro",system-ui,sans-serif';
+      c.fillText(items[i], 172, 0, 190); c.restore();
+    }
+    c.beginPath(); c.arc(300, 300, 44, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#C9A227'; c.stroke();
+    c.beginPath(); c.moveTo(300, 66); c.lineTo(272, 6); c.lineTo(328, 6); c.closePath(); c.fillStyle = '#212529'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
+  }
+  /* جهاز المعلم: يبعت اللعبة المفتوحة، ويستقبل لمسات الطالب عليها فقط */
+  const remoteButtons = function(root){ return Array.prototype.filter.call(root.querySelectorAll('button'), function(b){ return !b.closest('.ed,.packs') && !b.hasAttribute('data-local'); }); };
+  async function hostStart(box){
+    if(host) return;
+    if(!window.crypto || !crypto.subtle){ status('المتصفح ده مبيدعمش الميزة دي'); return; }
+    let secret = '';
+    try{ secret = localStorage.getItem('yahya-play') || ''; }catch(_){}
+    if(!/^[a-f0-9]{24}$/.test(secret)){
+      secret = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+      try{ localStorage.setItem('yahya-play', secret); }catch(_){}
+    }
+    const me = host = {ver:0, students:{}, imgs:[], sent:{}, timer:0, link:'', conn:null, k:null, box:box, obs:null, tick:0};
+    const info = h('p', {class:'muted'}, 'جاري الاتصال…'), who = h('p', {class:'wsm', 'aria-live':'polite'});
+    const link = h('input', {type:'text', readonly:true, dir:'ltr', 'aria-label':'لينك الطالب', class:'livelink'});
+    const copy = h('button', {type:'button', class:'btn sm', onclick:function(){ link.select(); if(navigator.clipboard) navigator.clipboard.writeText(me.link).then(function(){ status('اتنسخ اللينك'); }, function(){}); }}, 'نسخ');
+    const share = h('button', {type:'button', class:'btn sm', onclick:function(){ if(navigator.share) navigator.share({title:'العب معايا', url:me.link}).catch(function(){}); else copy.click(); }}, 'إرسال');
+    const row = h('div', {class:'grp', hidden:true}, link, copy, share);
+    box.innerHTML = ''; box.append(info, row, who);
+    me.k = await LIVE.keys(secret);
+    const send = async function(o){ if(host === me && me.conn) me.conn.pub(me.k.h, await me.k.seal(o)); };
+    const showWho = function(){
+      const now = Date.now(), names = Object.keys(me.students).filter(function(id){ return now - me.students[id].at < 25000; }).map(function(id){ return me.students[id].n; });
+      who.textContent = names.length ? '🟢 متصل: ' + names.join('، ') : 'مستني الطالب يفتح اللينك ويقبل…';
+    };
+    const snapshot = function(){
+      if($('#games').hidden) return {k:'off', m:'المعلم قفل الألعاب دلوقتي'};
+      const copyEl = gbody.cloneNode(true);
+      remoteButtons(copyEl).forEach(function(b, i){ b.setAttribute('data-i', String(i)); });
+      copyEl.querySelectorAll('.ed,.packs,input,select,button:not([data-i])').forEach(function(x){ x.remove(); });
+      copyEl.querySelectorAll('[style*="data:"]').forEach(function(x){
+        x.setAttribute('style', x.getAttribute('style').replace(/url\(["']?(data:[^)"']+)["']?\)/g, function(_, u){ let n = me.imgs.indexOf(u); if(n < 0) n = me.imgs.push(u) - 1; x.setAttribute('data-img', String(n)); return 'none'; }));
+      });
+      return {k:'view', v:me.ver, g:game, html:copyEl.innerHTML, wheel:game === 'wheel' && wh ? {items:wh.items, rot:wh.rot, busy:wh.busy} : null};
+    };
+    me.push = function(){
+      clearTimeout(me.timer);
+      me.timer = setTimeout(async function(){
+        me.ver++; const s = snapshot();
+        for(let i = 0; i < me.imgs.length; i++) if(!me.sent[i]){ me.sent[i] = true; await send({k:'img', n:i, d:me.imgs[i]}); }
+        await send(s);
+      }, 90);
+    };
+    liveSpin = function(p){ send({k:'spin', items:p.items, start:p.start, delta:p.delta, dur:p.dur}); };
+    const onMsg = async function(raw){
+      const m = await me.k.open(raw); if(!m || host !== me) return;
+      const id = String(m.id || '').slice(0, 20), name = String(m.name || 'طالب').slice(0, 24);
+      if(m.k === 'hello' || m.k === 'ping'){
+        const fresh = !me.students[id]; me.students[id] = {n:name, at:Date.now()}; showWho();
+        if(m.k === 'hello' || fresh){ me.sent = {}; me.push(); }
+      }else if(m.k === 'tap' && me.students[id] && m.v === me.ver && !$('#games').hidden){
+        const b = remoteButtons(gbody)[m.i]; if(b && !b.disabled) b.click();
+      }
+    };
+    const connect = function(n){
+      me.conn = LIVE.mqtt(LIVE.brokers[n], me.k.s, onMsg, function(up){
+        if(host !== me) return;
+        if(up){
+          me.link = location.href.split('#')[0] + '#play=' + secret + '.' + n; link.value = me.link; row.hidden = false;
+          info.textContent = 'ابعت اللينك ده للطالب. يفتحه ويدوس «قبول» ويلعب معاك في اللعبة المفتوحة بس.'; showWho(); me.sent = {}; me.push();
+        }else if(!me.link){ me.conn.close(); if(n + 1 < Math.min(LIVE.brokers.length, 10)) connect(n + 1); else info.textContent = 'تعذر الاتصال. اتأكد من النت، وقفل الزرار وشغله تاني.'; }
+        else info.textContent = 'الاتصال وقع، بحاول تاني…';
+      });
+    };
+    connect(0);
+    me.obs = new MutationObserver(me.push);
+    me.obs.observe(gbody, {childList:true, subtree:true, attributes:true, characterData:true});
+    me.obs.observe($('#games'), {attributes:true, attributeFilter:['hidden']});
+    me.tick = setInterval(showWho, 5000);
+    me.stop = async function(){
+      await send({k:'off', m:'المعلم قفل اللعب من جهازك'});
+      host = null; liveSpin = null; me.obs.disconnect(); clearTimeout(me.timer); clearInterval(me.tick);
+      setTimeout(function(){ if(me.conn) me.conn.close(); }, 300); box.innerHTML = '';
+    };
+  }
+  /* جهاز الطالب */
+  function cleanHTML(html, imgs){
+    const OK = ['DIV', 'P', 'SPAN', 'BUTTON', 'STRONG', 'B', 'H3', 'SMALL', 'CANVAS'];
+    const doc = new DOMParser().parseFromString('<body>' + String(html) + '</body>', 'text/html');
+    const walk = function(node){
+      if(node.nodeType === 3) return document.createTextNode(node.nodeValue);
+      if(node.nodeType !== 1 || OK.indexOf(node.tagName) < 0) return null;
+      const el = document.createElement(node.tagName.toLowerCase());
+      ['class', 'dir', 'aria-pressed', 'aria-label', 'data-i', 'width', 'height'].forEach(function(a){ if(node.hasAttribute(a)) el.setAttribute(a, node.getAttribute(a)); });
+      if(node.hasAttribute('disabled')) el.disabled = true;
+      if(el.tagName === 'BUTTON') el.type = 'button';
+      ['grid-template-columns', 'background-size', 'background-position'].forEach(function(p){ const v = node.style.getPropertyValue(p); if(v && v.indexOf('url') < 0) el.style.setProperty(p, v); });
+      const n = node.getAttribute('data-img'); if(n !== null && imgs[n]) el.style.backgroundImage = 'url("' + imgs[n] + '")';
+      node.childNodes.forEach(function(c){ const x = walk(c); if(x) el.append(x); });
+      return el;
+    };
+    const out = []; doc.body.childNodes.forEach(function(c){ const x = walk(c); if(x) out.push(x); }); return out;
+  }
+  function studentBoot(){
+    document.body.classList.add('student');
+    const modal = $('#games'), secret = playMatch[1], broker = +playMatch[2];
+    modal.hidden = false; $('#gtabs').hidden = true; $('#gclose').hidden = true; $('#gt').textContent = 'العب مع المعلم';
+    const name = h('input', {type:'text', maxlength:'24', placeholder:'اكتب اسمك', 'aria-label':'اسمك'});
+    const note = h('p', {class:'muted'}, 'المعلم بيدعوك تلعب معاه. هتتحكم في اللعبة اللي هو فاتحها بس.');
+    const go = h('button', {type:'button', class:'btn go'}, '✅ قبول');
+    gbody.innerHTML = ''; gbody.append(h('div', {class:'joinbox'}, note, name, go));
+    go.onclick = async function(){
+      go.disabled = true; note.textContent = 'جاري الاتصال…';
+      const id = Math.random().toString(36).slice(2, 12), me = name.value.trim() || 'طالب', imgs = [], k = await LIVE.keys(secret);
+      let view = null, rot = 0, items = [], anim = 0, conn = null, seen = false;
+      const say = function(t){ view = null; gbody.innerHTML = ''; gbody.append(h('p', {class:'big'}, t)); };
+      const send = async function(o){ o.id = id; o.name = me; if(conn) conn.pub(k.s, await k.seal(o)); };
+      const paint = function(){ const c = gbody.querySelector('canvas'); if(c && items.length) wheelPaint(c, items, rot); };
+      let chain = Promise.resolve();
+      const onMsg = function(raw){ chain = chain.then(async function(){
+        const m = await k.open(raw); if(!m) return;
+        if(m.k === 'img' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(m.d)){ imgs[+m.n] = m.d; }
+        else if(m.k === 'view'){
+          seen = true; view = m.v;
+          if(m.wheel){ items = m.wheel.items.map(String); if(!anim && !m.wheel.busy) rot = +m.wheel.rot || 0; }
+          gbody.innerHTML = ''; cleanHTML(m.html, imgs).forEach(function(x){ gbody.append(x); }); paint();
+        }else if(m.k === 'spin'){
+          items = m.items.map(String); const t0 = performance.now(), dur = Math.min(8000, +m.dur || 4200), a = +m.start, d = +m.delta, my = ++anim;
+          const tick = function(now){ if(my !== anim) return; const q = Math.min(1, (now - t0) / dur); rot = a + d * (1 - Math.pow(1 - q, 3)); paint(); if(q < 1) requestAnimationFrame(tick); else anim = 0; };
+          requestAnimationFrame(tick);
+        }else if(m.k === 'off'){ seen = true; say(String(m.m)); }
+      }); };
+      gbody.addEventListener('click', function(e){ const b = e.target.closest('button[data-i]'); if(b && view !== null && !b.disabled) send({k:'tap', i:+b.getAttribute('data-i'), v:view}); });
+      conn = LIVE.mqtt(LIVE.brokers[broker] || LIVE.brokers[0], k.h, onMsg, function(up){
+        if(!up){ say('الاتصال وقع… بحاول تاني'); return; }
+        say('مستني المعلم يفتح اللعبة…'); send({k:'hello'});
+        setTimeout(function(){ if(!seen) say('المعلم لسه مشغّلش «الطالب يلعب». استنى شوية، وهتفتح لوحدها.'); }, 9000);
+      });
+      setInterval(function(){ send({k:'ping'}); }, 10000);
+    };
+  }
+
   function renderGame(){
     gbody.innerHTML = '';
     document.querySelectorAll('#gtabs .btn').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.g === game)); });
@@ -4388,8 +4581,17 @@ button.pgn{border:0; background:transparent; font:inherit; color:inherit; cursor
     $('#gtabs').append(h('button', {class:'btn', type:'button', 'data-g':g[0], 'aria-pressed':'false', onclick:function(){ game = g[0]; renderGame(); }}, g[1]));
   });
   function openGames(){ $('#games').hidden = false; renderGame(); $('#gclose').focus(); }
-  function closeGames(){ $('#games').hidden = true; $('#gbtn').focus(); }
+  function closeGames(){ if(STUDENT) return; $('#games').hidden = true; $('#gbtn').focus(); }
   $('#gbtn').onclick = openGames;
+  (function(){
+    const box = h('div', {class:'livebox'});
+    const sw = h('button', {type:'button', class:'btn', 'aria-pressed':'false', onclick:async function(){
+      if(host){ await host.stop(); sw.setAttribute('aria-pressed', 'false'); sw.textContent = '👨‍🎓 خلّي الطالب يلعب من جهازه'; }
+      else { sw.setAttribute('aria-pressed', 'true'); sw.textContent = '⏹ اقفل لعب الطالب'; await hostStart(box); if(!host){ sw.setAttribute('aria-pressed', 'false'); sw.textContent = '👨‍🎓 خلّي الطالب يلعب من جهازه'; } }
+    }}, '👨‍🎓 خلّي الطالب يلعب من جهازه');
+    $('#gtabs').after(h('div', {class:'livewrap'}, sw, box));
+    if(STUDENT){ sw.parentNode.hidden = true; setTimeout(studentBoot, 0); }
+  })();
   $('#gclose').onclick = closeGames;
   $('#games').addEventListener('pointerdown', function(e){ if(e.target === $('#games')) closeGames(); });
 
